@@ -169,21 +169,7 @@ O chat aparece no topo da lista. Use o botão **Pipeline** para ver as estaçõe
 
 ## O pipeline
 
-```mermaid
-flowchart LR
-  U["/agent-fleet-3d:pipeline tarefa"] --> SC["Scout de risco<br/>SCOUT.md"]
-  SC --> TL["Tech Lead<br/>PLAN.md"]
-  TL -->|"segurança alta"| SEC["Segurança<br/>SECURITY.md"]
-  SEC -->|requisitos| TL
-  TL --> OK{"Você aprova<br/>o plano"}
-  OK --> ENG["Engenheiro<br/>IMPLEMENTATION.md"]
-  ENG --> QA{"QA<br/>QA.md"}
-  QA --> RV{"Revisão do diff<br/>REVIEW.md"}
-  RV --> SY{"Reteste com a base<br/>SYNC.md"}
-  SY --> OPS["DevOps<br/>push e PR"]
-  OPS --> M["Você faz o merge"]
-  QA & RV & SY -->|"REPROVADO, até 3 vezes"| ENG
-```
+<a href="docs/media/fluxo-completo.png"><img src="docs/media/fluxo-completo.png" alt="Fluxo completo do pipeline em cinco faixas: scout de risco, Tech Lead e segurança; sua aprovação do plano; Engenheiro; QA, revisão do diff e reteste com a base, que devolvem ao Engenheiro quando reprovam; DevOps, sinais e o seu merge" width="100%" /></a>
 
 | Agente | Faz | Skills do Tech Leads Club | Não faz |
 | --- | --- | --- | --- |
