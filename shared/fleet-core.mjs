@@ -5,7 +5,8 @@ export const SUB_LINGER_MS = 2 * 60 * 1000; // finished generic subagents leave 
 const MAX_STEPS = 40;
 
 // ---------------------------------------------------------------------------
-// Delivery pipeline: Tech Lead → Engenheiro → QA → DevOps
+// Delivery pipeline: Tech Lead → Engenheiro → QA → DevOps.
+// The supporting agents share a station: scout and security with the Tech Lead, diff review and retest with QA.
 export const STAGES = [
   { key: 'plan', role: 'tech-lead', label: 'Tech Lead', verb: 'Planeja a execução' },
   { key: 'build', role: 'engineer', label: 'Engenheiro', verb: 'Implementa o plano' },
@@ -13,9 +14,9 @@ export const STAGES = [
   { key: 'ship', role: 'devops', label: 'DevOps', verb: 'Sobe para o git' },
 ];
 const STAGE_PATTERNS = [
-  ['plan', /^(tech-?lead|tech_lead|techlead)$/],
+  ['plan', /^(tech-?lead|tech_lead|techlead|risk-scout|security-gate)$/],
   ['build', /^(engineer|engenheiro|developer|dev)$/],
-  ['test', /^(qa|tester|quality|quality-assurance)$/],
+  ['test', /^(qa|tester|quality|quality-assurance|diff-reviewer|sync-gate)$/],
   ['ship', /^(devops|dev-ops|release|release-manager)$/],
 ];
 /** Maps a subagent type ("agent-fleet-3d:tech-lead", "qa", …) to a pipeline stage key, or null. */
@@ -23,6 +24,11 @@ export function stageOf(type) {
   const t = String(type || '').toLowerCase().split(':').pop().trim();
   for (const [key, re] of STAGE_PATTERNS) if (re.test(t)) return key;
   return null;
+}
+const SUPPORT = { 'risk-scout': 'Scout de risco', 'security-gate': 'Segurança', 'diff-reviewer': 'Revisão do diff', 'sync-gate': 'Reteste com a base' };
+/** Name of a supporting agent that shares a station with a main role, or null. */
+export function supportLabel(type) {
+  return SUPPORT[String(type || '').toLowerCase().split(':').pop().trim()] || null;
 }
 /** Reads the QA verdict from a final message. */
 export function verdictOf(text) {
@@ -33,6 +39,9 @@ export function verdictOf(text) {
   if (/\b(APROVADO|PASSED|PASS)\b/i.test(s)) return 'pass';
   return null;
 }
+
+/** The base moved before the push: nothing was delivered, the retest runs again. */
+export const baseMoved = (text) => /\bBASE ANDOU\b/.test(String(text || ''));
 
 export function createState() {
   return { projects: new Map(), routes: { total: 0, injected: 0, tokens: 0, bySkill: {} }, version: 0 };
@@ -95,7 +104,7 @@ export function apply(state, ev) {
     const st = STAGES.find((s) => s.key === stage);
     a = agent(pr, ev.aid, {
       t: ev.t,
-      fields: { parent: ev.sid, kind: 'sub', type: ev.at || 'subagent', stage, label: st ? st.label : ev.at || 'subagent' },
+      fields: { parent: ev.sid, kind: 'sub', type: ev.at || 'subagent', stage, label: supportLabel(ev.at) || (st ? st.label : ev.at || 'subagent') },
     });
   }
   a.last = Math.max(a.last, ev.t);
@@ -207,7 +216,7 @@ function runsOf(pr, sid) {
     }
     cur.stages[a.stage].push(a);
     if (a.stage !== 'plan') cur.pastPlan = true;
-    if (a.stage === 'ship' && a.status === 'done') cur.shipped = true;
+    if (a.stage === 'ship' && a.status === 'done' && !baseMoved(a.result)) cur.shipped = true;
   }
   return runs;
 }
@@ -220,7 +229,10 @@ function summarizeRun(run, now, index) {
     const ast = effectiveStatus(last, now);
     let status = LIVE.has(ast) ? 'active' : ast === 'stale' ? 'stale' : 'done';
     if (status === 'done' && def.key === 'test' && last.verdict === 'fail') status = 'failed';
+    if (status === 'done' && def.key === 'ship' && baseMoved(last.result)) return { key: def.key, label: def.label, verb: def.verb, status: 'pending', attempts: 0 };
     const first = attempts[0];
+    // supporting agents are part of the same round, not another attempt
+    const rounds = attempts.filter((a) => !supportLabel(a.type)).length || 1;
     return {
       key: def.key,
       label: def.label,
@@ -231,15 +243,16 @@ function summarizeRun(run, now, index) {
       step: last.step,
       skill: last.skill,
       verdict: last.verdict,
+      by: supportLabel(last.type),
       result: last.result,
-      attempts: attempts.length,
+      attempts: rounds,
       started: first.started,
       ended: status === 'done' || status === 'failed' ? last.ended || last.last : null,
       dur: (status === 'active' ? now : last.ended || last.last) - first.started,
       tools: attempts.reduce((n, a) => n + a.tools, 0),
       errors: attempts.reduce((n, a) => n + a.errors, 0),
       steps: last.steps.slice(-8).map(({ tool, step, st, dur }) => ({ tool, step, st, dur })),
-      history: attempts.map((a) => ({ id: a.id, status: effectiveStatus(a, now), verdict: a.verdict })),
+      history: attempts.map((a) => ({ id: a.id, label: supportLabel(a.type) || def.label, status: effectiveStatus(a, now), verdict: a.verdict })),
     };
   });
   const active = stages.find((s) => s.status === 'active');
@@ -255,7 +268,7 @@ function summarizeRun(run, now, index) {
     current: active ? active.key : shipped ? 'complete' : blocked ? 'test' : nextIdx >= 0 ? stages[nextIdx].key : null,
     status: shipped ? 'complete' : active ? 'running' : blocked ? 'blocked' : 'waiting',
     reworks: Math.max(0, stages[1].attempts - 1),
-    task: (run.stages.plan[0]?.task || run.stages.build[0]?.task || '').replace(/^(Planejar|Implementar|Planear|Plan):\s*/i, '') || null,
+    task: (run.stages.plan[0]?.task || run.stages.build[0]?.task || '').replace(/^(Analisar|Planejar|Implementar|Planear|Plan):\s*/i, '') || null,
   };
 }
 

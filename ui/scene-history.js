@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { iconGeometry, iconMaterial, iconFor } from './icons3d.js';
 import { clip, agentLabel } from '../shared/steps.mjs';
+import { supportLabel } from '../shared/fleet-core.mjs';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -266,8 +267,9 @@ export function createHistoryScene(host, { onSelectTurn, onHover } = {}) {
         root.add(c);
       }
       const doing = !a.end && a.live;
-      const title = a.stage ? STAGE_LABEL[a.stage] : agentLabel(a.type);
-      const sub = a.stage ? (a.verdict === 'fail' ? 'reprovou: volta para o Engenheiro' : a.verdict === 'pass' ? 'aprovou o resultado' : doing ? STAGE_DOING[a.stage] : STAGE_DONE[a.stage]) : clip(a.desc || 'agente ajudante', 34);
+      const support = supportLabel(a.type);
+      const title = support || (a.stage ? STAGE_LABEL[a.stage] : agentLabel(a.type));
+      const sub = a.stage ? (a.verdict === 'fail' ? 'reprovou: volta para o Engenheiro' : a.verdict === 'pass' ? 'aprovou o resultado' : support ? (doing ? 'trabalhando' : 'terminou') : doing ? STAGE_DOING[a.stage] : STAGE_DONE[a.stage]) : clip(a.desc || 'agente ajudante', 34);
       const lab = label(`stage ${a.verdict === 'fail' ? 'failed' : doing ? 'active' : 'done'} quiet`, [['n', title], ['m', sub]]);
       // alternate heights so neighbouring agent cards don't cover each other
       lab.o.position.set(node.x, node.y + (agents.length % 2 ? 2.35 : 1.05), node.z);

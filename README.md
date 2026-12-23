@@ -10,7 +10,7 @@
 ![Node 18+](https://img.shields.io/badge/node-%E2%89%A518-15304b)
 ![Zero dependências](https://img.shields.io/badge/depend%C3%AAncias-0-138a7d)
 ![94 skills](https://img.shields.io/badge/skills%20TLC-94-c98500)
-![Testes](https://img.shields.io/badge/testes-14%2F14-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.6.0-1b3a59)
+![Testes](https://img.shields.io/badge/testes-30%2F30-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.7.0-1b3a59)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-647d99)
 
 <img src="docs/media/demo.gif" alt="Dashboard: lista de chats à esquerda, o histórico do chat selecionado como uma esteira 3D com balões para os pedidos e ícones para cada ação, a visão do pipeline e o agrupamento por status" width="860" />
@@ -27,7 +27,7 @@ Um plugin do Claude Code com três partes que trabalham juntas:
 
 | | O que faz |
 | --- | --- |
-| **Pipeline de agentes** | `/agent-fleet-3d:pipeline <tarefa>` passa a tarefa por quatro agentes em sequência: o **Tech Lead** planeja, o **Engenheiro** implementa, o **QA** testa e o **DevOps** sobe para o git. Se o QA reprovar, a tarefa volta para o Engenheiro, até duas vezes. |
+| **Pipeline de agentes** | `/agent-fleet-3d:pipeline <tarefa>` mede o risco, escreve o plano, **para para você aprovar**, implementa, testa, revisa o diff, testa de novo com a base atual e abre o PR. Se algo for reprovado, a tarefa volta para o Engenheiro, até três vezes. |
 | **Histórico em 3D** | À esquerda, **todos os chats do Claude Code salvos no computador**, inclusive os que nunca usaram o plugin, com busca, agrupamento por data, projeto ou **status** e filtros. Ao clicar num chat, o histórico dele vira uma esteira em 3D: cada pedido seu é um balão, cada ação do Claude é um ícone (página para leitura, lápis para edição, terminal para comando, globo para web, livro para skill…) e cada agente ajudante é um robô que sai da esteira. O painel da direita explica tudo em português simples. |
 | **Pipeline em 3D** | Nos chats que rodaram o pipeline, o botão **Pipeline** mostra as quatro estações ligadas por uma esteira, a etapa atual, o tempo de cada uma e o retrabalho quando o QA reprova. Funciona ao vivo e também para chats antigos. |
 | **Roteador de skills** | As 94 skills do [Tech Leads Club](https://agent-skills.techleads.club/skills/) ficam no plugin. Cada agente do pipeline usa as dele, e nos seus pedidos comuns um índice local escolhe a skill certa. Carregar o catálogo inteiro custaria cerca de 12.700 tokens por sessão; uma sugestão custa de 60 a 200, e nada quando nenhuma skill se aplica. |
@@ -154,7 +154,7 @@ O chat aparece no topo da lista. Use o botão **Pipeline** para ver as estaçõe
 | Ícone apagado | A etapa ainda não começou; o cartão diz o que ela vai fazer ("Vai testar") |
 | Ícone âmbar girando, com anel | Etapa em andamento; o cartão mostra o passo atual |
 | Ícone turquesa | Etapa concluída; o cartão diz o que fez e quanto levou ("Planejou em 48s") |
-| Ícone vermelho e caminho no chão | O QA reprovou; o trabalho volta para o Engenheiro corrigir |
+| Ícone vermelho e caminho no chão | O QA, a revisão do diff ou o reteste reprovou; o trabalho volta para o Engenheiro corrigir |
 | Ícone de branch no fim | O Git: fica turquesa quando o DevOps enviou o commit e abriu o PR |
 | Ícones pequenos atrás da estação | As últimas ações daquela etapa |
 
@@ -162,7 +162,7 @@ O chat aparece no topo da lista. Use o botão **Pipeline** para ver as estaçõe
 
 | Comando | O que faz |
 | --- | --- |
-| `/agent-fleet-3d:pipeline <tarefa>` | Executa a tarefa pelo Tech Lead → Engenheiro → QA → DevOps |
+| `/agent-fleet-3d:pipeline <tarefa>` | Executa a tarefa pelo pipeline completo, com parada para você aprovar o plano |
 | `/agent-fleet-3d:fleet` | Abre o dashboard |
 | `/agent-fleet-3d:fleet demo` | Abre o dashboard com dados simulados |
 | `/agent-fleet-3d:find-skill <tarefa>` | Pergunta ao roteador qual skill usar e aplica |
@@ -171,22 +171,44 @@ O chat aparece no topo da lista. Use o botão **Pipeline** para ver as estaçõe
 
 ```mermaid
 flowchart LR
-  U["/agent-fleet-3d:pipeline tarefa"] --> TL["Tech Lead<br/>PLAN.md"]
-  TL --> ENG["Engenheiro<br/>código + testes<br/>IMPLEMENTATION.md"]
+  U["/agent-fleet-3d:pipeline tarefa"] --> SC["Scout de risco<br/>SCOUT.md"]
+  SC --> TL["Tech Lead<br/>PLAN.md"]
+  TL -->|"segurança alta"| SEC["Segurança<br/>SECURITY.md"]
+  SEC -->|requisitos| TL
+  TL --> OK{"Você aprova<br/>o plano"}
+  OK --> ENG["Engenheiro<br/>IMPLEMENTATION.md"]
   ENG --> QA{"QA<br/>QA.md"}
-  QA -->|"VEREDITO: REPROVADO<br/>até 2 vezes"| ENG
-  QA -->|"VEREDITO: APROVADO"| OPS["DevOps<br/>branch, commit,<br/>push e PR"]
-  OPS --> GIT[("GitHub")]
+  QA --> RV{"Revisão do diff<br/>REVIEW.md"}
+  RV --> SY{"Reteste com a base<br/>SYNC.md"}
+  SY --> OPS["DevOps<br/>push e PR"]
+  OPS --> M["Você faz o merge"]
+  QA & RV & SY -->|"REPROVADO, até 3 vezes"| ENG
 ```
 
 | Agente | Faz | Skills do Tech Leads Club | Não faz |
 | --- | --- | --- | --- |
-| **Tech Lead** | Lê o código relevante e escreve o `PLAN.md`: objetivo, tarefas pequenas, critérios de aceite com valores concretos e os comandos de teste | `tlc-plan`, `tlc-spec-lean` em features maiores, `create-adr` em decisões difíceis de reverter | Não escreve código de produto |
-| **Engenheiro** | Implementa o plano, escreve testes, roda testes, lint e build e registra tudo no `IMPLEMENTATION.md`. No retrabalho, corrige cada falha do `QA.md` | `tlc-implement`, `coding-guidelines` | Não faz commit nem push |
-| **QA** | Verifica cada critério com evidência, roda os testes por conta própria, lê o `git diff`, procura segredos e testes desativados, e termina com `VEREDITO: APROVADO` ou `REPROVADO` | `spec-driven-eval`, `playwright-skill` quando há interface web | Não corrige código |
-| **DevOps** | Só com QA aprovado: cria a branch, faz commit no padrão Conventional Commits, envia e abre o PR com `gh` | `gh-fix-ci` se o CI falhar depois | Nunca força push nem envia direto para `main` |
+| **Scout de risco** | Dá notas de complexidade, impacto e risco, com arquivo e linha, e lista os lugares que devem mudar. Sem dado, escreve `nao-avaliado` | | Não propõe solução |
+| **Tech Lead** | Escreve o `PLAN.md`: tarefas pequenas, critérios de aceite, comandos de teste e rollback. Cada proteção pedida pelo risco vira critério | `tlc-plan`, `tlc-spec-lean` quando a complexidade é alta, `create-adr` em decisões difíceis de reverter | Não escreve código nem muda nota |
+| **Segurança** | Só com risco de segurança alto ou não avaliado: transforma ameaças em requisitos testáveis, que entram no plano antes da sua aprovação | `security-threat-model` | Não edita o plano |
+| **Engenheiro** | Implementa o plano, escreve testes e roda testes, lint e build. No retrabalho, corrige cada falha | `tlc-implement`, `coding-guidelines` | Não faz commit nem push |
+| **QA** | Verifica cada critério com evidência e roda os testes por conta própria | `spec-driven-eval`, `playwright-skill` quando há interface web | Não corrige código |
+| **Revisão do diff** | Lê o diff inteiro e quem depende dele, atrás do que os testes não pegam: regressão, falha silenciosa, permissão, diferença do plano | | Não publica nada no PR |
+| **Reteste com a base** | Faz o commit na branch, traz a base atual e roda os testes de novo | | Não faz push |
+| **DevOps** | Envia a branch e abre o PR com `gh`. Se a base andou, volta para o reteste | `gh-fix-ci` se o CI falhar depois | Nunca força push, envia direto para `main` ou faz merge |
 
-O orquestrador passa só o caminho da pasta de uma etapa para a outra, nunca o relatório inteiro, para gastar menos tokens. O DevOps roda no modelo Haiku, que é mais barato, porque o trabalho dele é mecânico.
+Os critérios das notas ficam em `pipeline/criteria.json`. Cada eixo é avaliado sozinho, o risco vale a pior dimensão, e login, permissão, pagamento, dados pessoais, acesso externo e dados sem volta são sempre risco alto. Só você muda uma nota.
+
+O orquestrador passa só o caminho da pasta de uma etapa para a outra, nunca o relatório inteiro, para gastar menos tokens.
+
+### Estado e sinais
+
+`pipeline/delivery.mjs` guarda o andamento em `.agent-pipeline/<tarefa>/state.json`. Com isso, uma entrega interrompida continua de onde parou, e etapas fora de ordem são recusadas: não há código sem plano aprovado, e mudar o plano pede nova aprovação.
+
+No fim, uma linha por entrega vai para `~/.agent-fleet/signals.jsonl`, só na sua máquina: as notas iniciais e finais, os lugares previstos e os que mudaram de fato, os caminhos que o QA e a revisão acharam sem o scout prever, e os retrabalhos. **Nada é ajustado sozinho.** Para ver os totais:
+
+```bash
+node pipeline/delivery.mjs report
+```
 
 Toda mensagem do pipeline para você termina com **Seu próximo passo**: a ação que depende de você naquele momento (decidir, aprovar, fazer o merge, liberar um acesso), com o link ou comando e o que ela destrava. Quando nada depende de você, a linha diz isso e o que está rodando.
 
@@ -210,7 +232,7 @@ flowchart LR
 1. **Histórico.** O servidor lê os chats que o Claude Code grava em `~/.claude/projects/` (no Windows, `%USERPROFILE%\.claude\projects`), um arquivo `.jsonl` por chat, e os subagentes em `<chat>/subagents/`. Só relê o que mudou desde a última leitura e guarda um índice em `~/.agent-fleet/history-index.json`. Para chats antigos, o pipeline é reconstruído a partir do próprio arquivo.
 1. **Coleta ao vivo.** Hooks do Claude Code gravam um evento compacto a cada ação: sessão, subagente, ferramenta e um resumo legível do passo (`Edit checkout.ts`, `Rodar testes`, `Delegando: mapear módulos`). Eles rodam em segundo plano e não atrasam o agente.
 2. **Projeto.** O projeto é a raiz git mais próxima da pasta onde o agente está.
-3. **Estado.** Um reducer (`shared/fleet-core.mjs`) transforma eventos em agentes com estado. Cada subagente do tipo `tech-lead`, `engineer`, `qa` ou `devops` vira uma etapa do pipeline daquela sessão; o veredito do QA é lido da última mensagem dele. O mesmo código roda no servidor e no navegador.
+3. **Estado.** Um reducer (`shared/fleet-core.mjs`) transforma eventos em agentes com estado. Cada subagente do tipo `tech-lead`, `engineer`, `qa` ou `devops` vira uma etapa do pipeline daquela sessão; scout e segurança aparecem na estação do Tech Lead, e revisão e reteste na do QA; o veredito do QA é lido da última mensagem dele. O mesmo código roda no servidor e no navegador.
 4. **Tela.** O servidor envia as mudanças por SSE; a cena 3D é desenhada com three.js.
 
 <details>
@@ -237,7 +259,7 @@ flowchart LR
 
 - Um projeto fica na lista enquanto tiver agente ativo ou atividade na última hora.
 - Um agente sem eventos há 15 minutos aparece como **sem atividade**.
-- Uma nova execução do pipeline começa quando o Tech Lead é chamado de novo depois que outras etapas já rodaram.
+- Uma nova execução do pipeline começa quando o scout ou o Tech Lead é chamado de novo depois que outras etapas já rodaram.
 - A cena mostra até 4 sessões do projeto, uma por linha; as demais aparecem no painel.
 - Subagentes fora do pipeline aparecem como pontos ao lado da sessão e saem 2 minutos depois de terminar.
 - Cada agente guarda os últimos 40 passos; cada estação mostra os 8 mais recentes.

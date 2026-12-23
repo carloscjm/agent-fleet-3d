@@ -1,6 +1,6 @@
 import { createScene } from './scene.js';
 import { createHistoryScene } from './scene-history.js';
-import { createState, apply, listProjects, projectDetail, startDemo, STAGES } from '../shared/fleet-core.mjs';
+import { createState, apply, listProjects, projectDetail, startDemo, STAGES, supportLabel } from '../shared/fleet-core.mjs';
 import { parseTranscript, pipelineOf, historyFromLive, filterChats, groupChats, chatStatus, CHAT_STATUS, stepCategory } from '../shared/history-core.mjs';
 import { demoTranscripts } from '../shared/history-demo.mjs';
 import { KIND_PT, agentLabel } from '../shared/steps.mjs';
@@ -19,20 +19,21 @@ const STATUS_PT = {
   ended: 'Encerrado',
 };
 const STAGE_PT = { pending: 'Aguardando', active: 'Em andamento', done: 'Concluído', failed: 'Reprovado', stale: 'Sem atividade' };
-const RUN_PT = { running: 'Em andamento', complete: 'Entregue', blocked: 'Bloqueado pelo QA', waiting: 'Aguardando próxima etapa' };
+const RUN_PT = { running: 'Em andamento', complete: 'Entregue', blocked: 'Reprovado, aguardando correção', waiting: 'Aguardando próxima etapa' };
 const STAGE_LABEL = { plan: 'Tech Lead', build: 'Engenheiro', test: 'QA', ship: 'DevOps' };
 // what each stage does, in plain words
 const STAGE_DESC = {
-  plan: 'Lê o seu pedido e o código, e escreve um plano: o que mudar e como saber se ficou certo.',
+  plan: 'O scout mede complexidade, impacto e risco; o Tech Lead escreve o plano; com risco de segurança, há um portão extra. Depois, você aprova.',
   build: 'Segue o plano e faz as mudanças no código.',
-  test: 'Confere se cada item do plano foi atendido e dá o veredito: aprovado ou reprovado.',
-  ship: 'Salva as mudanças (commit), envia para o Git e abre o pedido de revisão (pull request).',
+  test: 'O QA confere cada item do plano, um revisor independente lê o diff e tudo é testado de novo com a versão atual da base.',
+  ship: 'Envia as mudanças para o Git e abre o pedido de revisão (pull request). O merge é seu.',
 };
 /** Friendly name for a subagent: "Tech Lead" instead of "agent-fleet-3d:tech-lead". */
-const agentName = (a) => (a.stage ? STAGE_LABEL[a.stage] : agentLabel(a.type));
+const agentName = (a) => supportLabel(a.type) || (a.stage ? STAGE_LABEL[a.stage] : agentLabel(a.type));
 // all actions in a turn, including the ones its helper agents did
 const turnActions = (t) => t.tools.length + t.agents.reduce((n, a) => n + (a.tools?.length || 0), 0);
-const VERDICT_PT = { pass: 'O QA aprovou', fail: 'O QA reprovou' };
+const VERDICT_PT = { pass: 'Aprovou', fail: 'Reprovou' };
+const verdictBy = (s) => `${s.by || 'QA'}: ${VERDICT_PT[s.verdict].toLowerCase()}`;
 // short badge for the chat list, by chatStatus()
 const BADGE = { waiting: ['waiting', 'esperando você'], working: ['running', 'trabalhando'], blocked: ['error', 'barrado no QA'], error: ['error', 'terminou com erro'], shipped: ['thinking', 'entregue no Git'] };
 const iconEl = (key, cls = '') => {
@@ -501,9 +502,9 @@ function renderPipelineDrawer(det) {
     const a = s?.agentId && det.agents.find((x) => x.id === s.agentId);
     if (!a) return body.append(el('p', 'hint pad', 'Esta etapa ainda não começou. Ela começa quando a etapa anterior terminar.'));
     if (s.history?.length > 1) {
-      body.append(el('p', 'sub-h pad', 'Tentativas'));
+      body.append(el('p', 'sub-h pad', 'Quem trabalhou nesta etapa'));
       const ul = el('ul', 'agents');
-      s.history.forEach((h, i) => ul.append(item(button('agent-btn', () => selectStage({ type: 'agent', id: h.id }), el('span', `dot ${h.verdict === 'fail' ? 'error' : h.status}`), el('span', 'n', `${i + 1}ª tentativa`), el('span', 's', h.verdict ? (h.verdict === 'pass' ? 'aprovada' : 'reprovada') : STATUS_PT[h.status] || '')))));
+      s.history.forEach((h) => ul.append(item(button('agent-btn', () => selectStage({ type: 'agent', id: h.id }), el('span', `dot ${h.verdict === 'fail' ? 'error' : h.status}`), el('span', 'n', h.label), el('span', 's', h.verdict ? (h.verdict === 'pass' ? 'aprovou' : 'reprovou') : STATUS_PT[h.status] || '')))));
       body.append(ul);
     }
     body.append(...agentTimeline(a));
@@ -518,8 +519,8 @@ function renderPipelineDrawer(det) {
   }
   head.append(
     el('h3', null, 'Pipeline de entrega'),
-    el('p', null, 'Seu pedido passa por 4 especialistas, um depois do outro: o Tech Lead planeja, o Engenheiro escreve o código, o QA testa e, se estiver tudo certo, o DevOps envia para o Git.'),
-    el('p', 'how', 'Se o QA reprovar, o trabalho volta para o Engenheiro corrigir e depois é testado de novo. Clique numa etapa para ver o que ela fez.'),
+    el('p', null, 'Seu pedido passa por 4 estações: na primeira, o risco é medido e o plano é escrito para você aprovar; depois o Engenheiro escreve o código; na terceira, ele é testado, revisado e testado de novo com a base atual; por fim, o DevOps envia para o Git.'),
+    el('p', 'how', 'Se algo for reprovado na terceira estação, o trabalho volta para o Engenheiro corrigir e é testado de novo. Clique numa etapa para ver o que ela fez.'),
   );
   for (const f of det.flows) {
     if (!f.run) continue;
@@ -533,12 +534,12 @@ function renderPipelineDrawer(det) {
       const b = button(`stage-btn ${s.status}`, () => selectStage({ type: 'stage', sid: f.sid, key: s.key }), iconEl(s.key), el('span', 'n', s.label), el('span', 'm', meta));
       if (s.status === 'pending') b.append(el('span', 's', STAGE_DESC[s.key]));
       if (s.status === 'active') b.append(el('span', 's', s.step || ''));
-      if (s.key === 'test' && s.verdict) b.append(el('span', 's ' + s.verdict, VERDICT_PT[s.verdict]));
+      if (s.key === 'test' && s.verdict) b.append(el('span', 's ' + s.verdict, verdictBy(s)));
       if (s.key === 'ship' && s.status === 'done' && s.result) b.append(el('span', 's', s.result.split('\n').pop()));
       ol.append(item(b));
     }
     box.append(ol);
-    if (f.run.reworks) box.append(el('p', 'hint', `O QA encontrou problemas e devolveu para o Engenheiro corrigir ${f.run.reworks === 1 ? '1 vez' : `${f.run.reworks} vezes`}.`));
+    if (f.run.reworks) box.append(el('p', 'hint', `O trabalho voltou para o Engenheiro corrigir ${f.run.reworks === 1 ? '1 vez' : `${f.run.reworks} vezes`}.`));
     if (f.runs > 1) box.append(el('p', 'hint', `Este chat passou pelo pipeline ${f.runs} vezes; a cena mostra a última.`));
     body.append(box);
   }

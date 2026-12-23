@@ -57,6 +57,9 @@ const TOOLSETS = {
 };
 
 const STAGE_TOOLS = {
+  scout: [['Read', { file_path: 'pipeline/criteria.json' }], ['Grep', { pattern: 'retry' }], ['Read', { file_path: 'src/webhooks/handler.ts' }], ['Write', { file_path: '.agent-pipeline/x/SCOUT.md' }]],
+  review: [['Bash', { command: 'git diff', description: 'Ler o diff da entrega' }], ['Grep', { pattern: 'handleWebhook' }], ['Write', { file_path: '.agent-pipeline/x/REVIEW.md' }]],
+  sync: [['Bash', { command: 'git merge origin/main', description: 'Trazer a base atual' }], ['Bash', { command: 'npm test', description: 'Rodar testes unitários' }], ['Write', { file_path: '.agent-pipeline/x/SYNC.md' }]],
   'tech-lead': [['Read', { file_path: 'C:\\plugins\\agent-fleet-3d\\skills-library\\development\\tlc-plan\\SKILL.md' }], ['Grep', { pattern: 'retry' }], ['Read', { file_path: 'src/webhooks/handler.ts' }], ['Write', { file_path: '.agent-pipeline/x/PLAN.md' }]],
   engineer: [['Read', { file_path: 'C:\\plugins\\agent-fleet-3d\\skills-library\\development\\tlc-implement\\SKILL.md' }], ['Edit', { file_path: 'src/webhooks/handler.ts' }], ['Write', { file_path: 'test/handler.spec.ts' }], ['Bash', { command: 'npm test', description: 'Rodar testes unitários' }], ['Write', { file_path: '.agent-pipeline/x/IMPLEMENTATION.md' }]],
   qa: [['Read', { file_path: 'C:\\plugins\\agent-fleet-3d\\skills-library\\development\\spec-driven-eval\\SKILL.md' }], ['Bash', { command: 'npm test', description: 'Rodar testes unitários' }], ['Bash', { command: 'git diff', description: 'git diff' }], ['Write', { file_path: '.agent-pipeline/x/QA.md' }]],
@@ -107,6 +110,7 @@ export function demoTranscripts(now = Date.now(), seed = 7) {
       user(prompt);
       tick(3);
       if (kind.startsWith('pipeline') && k === 0) {
+        agent('agent-fleet-3d:risk-scout', `Analisar: ${title}`, 'Complexidade média, impacto baixo, risco médio', STAGE_TOOLS.scout);
         agent('agent-fleet-3d:tech-lead', `Planejar: ${title}`, 'PLAN.md com 4 tarefas e 5 critérios de aceite', STAGE_TOOLS['tech-lead']);
         agent('agent-fleet-3d:engineer', `Implementar: ${title}`, 'Testes passando, IMPLEMENTATION.md escrito', STAGE_TOOLS.engineer);
         if (kind === 'pipeline-blocked') {
@@ -117,12 +121,15 @@ export function demoTranscripts(now = Date.now(), seed = 7) {
           continue;
         }
         if (kind === 'pipeline-rework') {
-          agent('agent-fleet-3d:qa', `Testar: ${title}`, '2 critérios falharam: timeout não respeitado\nVEREDITO: REPROVADO', STAGE_TOOLS.qa);
-          agent('agent-fleet-3d:engineer', 'Retrabalho do QA', 'Falhas do QA.md corrigidas', STAGE_TOOLS.engineer.slice(1));
+          agent('agent-fleet-3d:qa', `Testar: ${title}`, 'Todos os critérios passaram\nVEREDITO: APROVADO', STAGE_TOOLS.qa);
+          agent('agent-fleet-3d:diff-reviewer', `Revisar o diff: ${title}`, '1 bloqueante: o erro de timeout é engolido sem aviso\nVEREDITO: REPROVADO', STAGE_TOOLS.review);
+          agent('agent-fleet-3d:engineer', 'Retrabalho da revisão', 'Falhas do REVIEW.md corrigidas', STAGE_TOOLS.engineer.slice(1));
         }
         agent('agent-fleet-3d:qa', `Testar: ${title}`, 'Todos os critérios passaram\nVEREDITO: APROVADO', STAGE_TOOLS.qa);
+        agent('agent-fleet-3d:diff-reviewer', `Revisar o diff: ${title}`, 'Nenhum bloqueante\nVEREDITO: APROVADO', STAGE_TOOLS.review);
+        agent('agent-fleet-3d:sync-gate', 'Retestar com a base', 'Base atual incluída, testes passando\nVEREDITO: APROVADO', STAGE_TOOLS.sync);
         agent('agent-fleet-3d:devops', 'Subir para o git', `PR #${40 + ci} aberto em fix/${title.toLowerCase().split(' ')[0]}`, STAGE_TOOLS.devops);
-        say(`Entregue: ${title}. QA aprovado, PR aberto.`);
+        say(`Entregue: ${title}. QA, revisão e reteste aprovados, PR aberto.`);
         continue;
       }
       if (kind === 'explore' && k === 0) agent('Explore', `Mapear: ${prompt.slice(0, 40)}`, 'Mapa dos módulos escrito', TOOLSETS.read);

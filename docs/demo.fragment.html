@@ -684,7 +684,7 @@ function skillOf(tool, input = {}) {
 
 return { clip, category, KIND_PT, agentLabel, summarize, skillOf };
 })();
-const { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, verdictOf, createState, apply, effectiveStatus, listProjects, projectDetail, startDemo } = (() => {
+const { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, supportLabel, verdictOf, baseMoved, createState, apply, effectiveStatus, listProjects, projectDetail, startDemo } = (() => {
 // Isomorphic state reducer for agent telemetry events (runs in Node and in the browser).
 const ACTIVE_WINDOW_MS = 60 * 60 * 1000; // project stays listed for 1h after last activity
 const STALE_MS = 15 * 60 * 1000; // agent with no events for 15 min shows as stale
@@ -692,7 +692,8 @@ const SUB_LINGER_MS = 2 * 60 * 1000; // finished generic subagents leave the vie
 const MAX_STEPS = 40;
 
 // ---------------------------------------------------------------------------
-// Delivery pipeline: Tech Lead → Engenheiro → QA → DevOps
+// Delivery pipeline: Tech Lead → Engenheiro → QA → DevOps.
+// The supporting agents share a station: scout and security with the Tech Lead, diff review and retest with QA.
 const STAGES = [
   { key: 'plan', role: 'tech-lead', label: 'Tech Lead', verb: 'Planeja a execução' },
   { key: 'build', role: 'engineer', label: 'Engenheiro', verb: 'Implementa o plano' },
@@ -700,9 +701,9 @@ const STAGES = [
   { key: 'ship', role: 'devops', label: 'DevOps', verb: 'Sobe para o git' },
 ];
 const STAGE_PATTERNS = [
-  ['plan', /^(tech-?lead|tech_lead|techlead)$/],
+  ['plan', /^(tech-?lead|tech_lead|techlead|risk-scout|security-gate)$/],
   ['build', /^(engineer|engenheiro|developer|dev)$/],
-  ['test', /^(qa|tester|quality|quality-assurance)$/],
+  ['test', /^(qa|tester|quality|quality-assurance|diff-reviewer|sync-gate)$/],
   ['ship', /^(devops|dev-ops|release|release-manager)$/],
 ];
 /** Maps a subagent type ("agent-fleet-3d:tech-lead", "qa", …) to a pipeline stage key, or null. */
@@ -710,6 +711,11 @@ function stageOf(type) {
   const t = String(type || '').toLowerCase().split(':').pop().trim();
   for (const [key, re] of STAGE_PATTERNS) if (re.test(t)) return key;
   return null;
+}
+const SUPPORT = { 'risk-scout': 'Scout de risco', 'security-gate': 'Segurança', 'diff-reviewer': 'Revisão do diff', 'sync-gate': 'Reteste com a base' };
+/** Name of a supporting agent that shares a station with a main role, or null. */
+function supportLabel(type) {
+  return SUPPORT[String(type || '').toLowerCase().split(':').pop().trim()] || null;
 }
 /** Reads the QA verdict from a final message. */
 function verdictOf(text) {
@@ -720,6 +726,9 @@ function verdictOf(text) {
   if (/\b(APROVADO|PASSED|PASS)\b/i.test(s)) return 'pass';
   return null;
 }
+
+/** The base moved before the push: nothing was delivered, the retest runs again. */
+const baseMoved = (text) => /\bBASE ANDOU\b/.test(String(text || ''));
 
 function createState() {
   return { projects: new Map(), routes: { total: 0, injected: 0, tokens: 0, bySkill: {} }, version: 0 };
@@ -782,7 +791,7 @@ function apply(state, ev) {
     const st = STAGES.find((s) => s.key === stage);
     a = agent(pr, ev.aid, {
       t: ev.t,
-      fields: { parent: ev.sid, kind: 'sub', type: ev.at || 'subagent', stage, label: st ? st.label : ev.at || 'subagent' },
+      fields: { parent: ev.sid, kind: 'sub', type: ev.at || 'subagent', stage, label: supportLabel(ev.at) || (st ? st.label : ev.at || 'subagent') },
     });
   }
   a.last = Math.max(a.last, ev.t);
@@ -894,7 +903,7 @@ function runsOf(pr, sid) {
     }
     cur.stages[a.stage].push(a);
     if (a.stage !== 'plan') cur.pastPlan = true;
-    if (a.stage === 'ship' && a.status === 'done') cur.shipped = true;
+    if (a.stage === 'ship' && a.status === 'done' && !baseMoved(a.result)) cur.shipped = true;
   }
   return runs;
 }
@@ -907,7 +916,10 @@ function summarizeRun(run, now, index) {
     const ast = effectiveStatus(last, now);
     let status = LIVE.has(ast) ? 'active' : ast === 'stale' ? 'stale' : 'done';
     if (status === 'done' && def.key === 'test' && last.verdict === 'fail') status = 'failed';
+    if (status === 'done' && def.key === 'ship' && baseMoved(last.result)) return { key: def.key, label: def.label, verb: def.verb, status: 'pending', attempts: 0 };
     const first = attempts[0];
+    // supporting agents are part of the same round, not another attempt
+    const rounds = attempts.filter((a) => !supportLabel(a.type)).length || 1;
     return {
       key: def.key,
       label: def.label,
@@ -918,15 +930,16 @@ function summarizeRun(run, now, index) {
       step: last.step,
       skill: last.skill,
       verdict: last.verdict,
+      by: supportLabel(last.type),
       result: last.result,
-      attempts: attempts.length,
+      attempts: rounds,
       started: first.started,
       ended: status === 'done' || status === 'failed' ? last.ended || last.last : null,
       dur: (status === 'active' ? now : last.ended || last.last) - first.started,
       tools: attempts.reduce((n, a) => n + a.tools, 0),
       errors: attempts.reduce((n, a) => n + a.errors, 0),
       steps: last.steps.slice(-8).map(({ tool, step, st, dur }) => ({ tool, step, st, dur })),
-      history: attempts.map((a) => ({ id: a.id, status: effectiveStatus(a, now), verdict: a.verdict })),
+      history: attempts.map((a) => ({ id: a.id, label: supportLabel(a.type) || def.label, status: effectiveStatus(a, now), verdict: a.verdict })),
     };
   });
   const active = stages.find((s) => s.status === 'active');
@@ -942,7 +955,7 @@ function summarizeRun(run, now, index) {
     current: active ? active.key : shipped ? 'complete' : blocked ? 'test' : nextIdx >= 0 ? stages[nextIdx].key : null,
     status: shipped ? 'complete' : active ? 'running' : blocked ? 'blocked' : 'waiting',
     reworks: Math.max(0, stages[1].attempts - 1),
-    task: (run.stages.plan[0]?.task || run.stages.build[0]?.task || '').replace(/^(Planejar|Implementar|Planear|Plan):\s*/i, '') || null,
+    task: (run.stages.plan[0]?.task || run.stages.build[0]?.task || '').replace(/^(Analisar|Planejar|Implementar|Planear|Plan):\s*/i, '') || null,
   };
 }
 
@@ -1155,7 +1168,7 @@ function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
   return () => clearInterval(id);
 }
 
-return { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, verdictOf, createState, apply, effectiveStatus, listProjects, projectDetail, startDemo };
+return { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, supportLabel, verdictOf, baseMoved, createState, apply, effectiveStatus, listProjects, projectDetail, startDemo };
 })();
 const { MAX_TOOLS_PER_HISTORY, stepCategory, hashId, promptText, parseTranscript, outcomeOf, toEvents, pipelineOf, historyFromLive, dateGroup, filterChats, CHAT_STATUS, chatStatus, groupChats } = (() => {
 // Isomorphic reader for Claude Code session transcripts (~/.claude/projects/<proj>/<session>.jsonl).
@@ -1389,7 +1402,7 @@ function outcomeOf(turns) {
   let pipelineStatus = null;
   if (staged.length) {
     const end = staged[staged.length - 1];
-    if (end.stage === 'ship' && !end.err) pipelineStatus = 'complete';
+    if (end.stage === 'ship' && !end.err && !baseMoved(end.result)) pipelineStatus = 'complete';
     else if (end.stage === 'test' && end.verdict === 'fail') pipelineStatus = 'blocked';
     else pipelineStatus = 'partial';
   }
@@ -1650,6 +1663,9 @@ const TOOLSETS = {
 };
 
 const STAGE_TOOLS = {
+  scout: [['Read', { file_path: 'pipeline/criteria.json' }], ['Grep', { pattern: 'retry' }], ['Read', { file_path: 'src/webhooks/handler.ts' }], ['Write', { file_path: '.agent-pipeline/x/SCOUT.md' }]],
+  review: [['Bash', { command: 'git diff', description: 'Ler o diff da entrega' }], ['Grep', { pattern: 'handleWebhook' }], ['Write', { file_path: '.agent-pipeline/x/REVIEW.md' }]],
+  sync: [['Bash', { command: 'git merge origin/main', description: 'Trazer a base atual' }], ['Bash', { command: 'npm test', description: 'Rodar testes unitários' }], ['Write', { file_path: '.agent-pipeline/x/SYNC.md' }]],
   'tech-lead': [['Read', { file_path: 'C:\\plugins\\agent-fleet-3d\\skills-library\\development\\tlc-plan\\SKILL.md' }], ['Grep', { pattern: 'retry' }], ['Read', { file_path: 'src/webhooks/handler.ts' }], ['Write', { file_path: '.agent-pipeline/x/PLAN.md' }]],
   engineer: [['Read', { file_path: 'C:\\plugins\\agent-fleet-3d\\skills-library\\development\\tlc-implement\\SKILL.md' }], ['Edit', { file_path: 'src/webhooks/handler.ts' }], ['Write', { file_path: 'test/handler.spec.ts' }], ['Bash', { command: 'npm test', description: 'Rodar testes unitários' }], ['Write', { file_path: '.agent-pipeline/x/IMPLEMENTATION.md' }]],
   qa: [['Read', { file_path: 'C:\\plugins\\agent-fleet-3d\\skills-library\\development\\spec-driven-eval\\SKILL.md' }], ['Bash', { command: 'npm test', description: 'Rodar testes unitários' }], ['Bash', { command: 'git diff', description: 'git diff' }], ['Write', { file_path: '.agent-pipeline/x/QA.md' }]],
@@ -1700,6 +1716,7 @@ function demoTranscripts(now = Date.now(), seed = 7) {
       user(prompt);
       tick(3);
       if (kind.startsWith('pipeline') && k === 0) {
+        agent('agent-fleet-3d:risk-scout', `Analisar: ${title}`, 'Complexidade média, impacto baixo, risco médio', STAGE_TOOLS.scout);
         agent('agent-fleet-3d:tech-lead', `Planejar: ${title}`, 'PLAN.md com 4 tarefas e 5 critérios de aceite', STAGE_TOOLS['tech-lead']);
         agent('agent-fleet-3d:engineer', `Implementar: ${title}`, 'Testes passando, IMPLEMENTATION.md escrito', STAGE_TOOLS.engineer);
         if (kind === 'pipeline-blocked') {
@@ -1710,12 +1727,15 @@ function demoTranscripts(now = Date.now(), seed = 7) {
           continue;
         }
         if (kind === 'pipeline-rework') {
-          agent('agent-fleet-3d:qa', `Testar: ${title}`, '2 critérios falharam: timeout não respeitado\nVEREDITO: REPROVADO', STAGE_TOOLS.qa);
-          agent('agent-fleet-3d:engineer', 'Retrabalho do QA', 'Falhas do QA.md corrigidas', STAGE_TOOLS.engineer.slice(1));
+          agent('agent-fleet-3d:qa', `Testar: ${title}`, 'Todos os critérios passaram\nVEREDITO: APROVADO', STAGE_TOOLS.qa);
+          agent('agent-fleet-3d:diff-reviewer', `Revisar o diff: ${title}`, '1 bloqueante: o erro de timeout é engolido sem aviso\nVEREDITO: REPROVADO', STAGE_TOOLS.review);
+          agent('agent-fleet-3d:engineer', 'Retrabalho da revisão', 'Falhas do REVIEW.md corrigidas', STAGE_TOOLS.engineer.slice(1));
         }
         agent('agent-fleet-3d:qa', `Testar: ${title}`, 'Todos os critérios passaram\nVEREDITO: APROVADO', STAGE_TOOLS.qa);
+        agent('agent-fleet-3d:diff-reviewer', `Revisar o diff: ${title}`, 'Nenhum bloqueante\nVEREDITO: APROVADO', STAGE_TOOLS.review);
+        agent('agent-fleet-3d:sync-gate', 'Retestar com a base', 'Base atual incluída, testes passando\nVEREDITO: APROVADO', STAGE_TOOLS.sync);
         agent('agent-fleet-3d:devops', 'Subir para o git', `PR #${40 + ci} aberto em fix/${title.toLowerCase().split(' ')[0]}`, STAGE_TOOLS.devops);
-        say(`Entregue: ${title}. QA aprovado, PR aberto.`);
+        say(`Entregue: ${title}. QA, revisão e reteste aprovados, PR aberto.`);
         continue;
       }
       if (kind === 'explore' && k === 0) agent('Explore', `Mapear: ${prompt.slice(0, 40)}`, 'Mapa dos módulos escrito', TOOLSETS.read);
@@ -2389,7 +2409,7 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
       else if (s.status === 'active') line2 = s.step || 'Em andamento';
       else if (s.status === 'done' && s.key === 'ship' && s.result) line2 = s.result.split('\n').pop();
       else if (s.status === 'done') line2 = `${STAGE_DID[i]} em ${fmtDur(s.dur)}`;
-      else if (s.status === 'failed') line2 = `Reprovou em ${fmtDur(s.dur)}`;
+      else if (s.status === 'failed') line2 = s.by ? `${s.by}: reprovou` : `Reprovou em ${fmtDur(s.dur)}`;
       const meta = [s.attempts > 1 ? (s.key === 'build' ? `retrabalho ${s.attempts - 1}` : `${s.attempts}ª tentativa`) : null, s.skill && isFocus ? `skill ${s.skill}` : null].filter(Boolean).join(' · ');
       fillCard(st.label.card, [
         ['n', label],
@@ -2417,7 +2437,7 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
     const shipped = ship?.status === 'done';
     fillCard(row.gitLabel.card, [
       ['n', 'Git (repositório)'],
-      ['s', shipped ? 'Entregue' : run?.status === 'blocked' ? 'Bloqueado pelo QA' : isFocus ? 'Aguardando DevOps' : null],
+      ['s', shipped ? 'Entregue' : run?.status === 'blocked' ? 'Aguardando correção' : isFocus ? 'Aguardando DevOps' : null],
       ['m', isFocus && flow.completed ? `${flow.completed} entrega${flow.completed > 1 ? 's' : ''} nesta sessão` : null],
     ]);
     row.gitLabel.card.className = `fcard git ${shipped ? 'done' : 'pending'} ${isFocus ? 'focus' : 'quiet'}`;
@@ -2427,7 +2447,7 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
     const testFailed = run?.stages[2].status === 'failed';
     row.arc.visible = row.arcHead.visible = reworks > 0 || testFailed;
     row.arcLabel.obj.visible = row.arc.visible && isFocus;
-    fillCard(row.arcLabel.card, [['n', testFailed ? (run.stages[1].status === 'active' ? 'Retrabalho em andamento' : 'QA reprovou') : `Retrabalho ×${reworks}`]]);
+    fillCard(row.arcLabel.card, [['n', testFailed ? (run.stages[1].status === 'active' ? 'Retrabalho em andamento' : `${run.stages[2].by || 'QA'}: reprovou`) : `Retrabalho ×${reworks}`]]);
     row.arcLabel.card.className = `fcard rework ${testFailed ? 'hot' : ''}`;
 
     // packet target
@@ -2742,6 +2762,7 @@ const { createHistoryScene } = (() => {
 
 
 
+
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const ROW_W = 28;
@@ -3001,8 +3022,9 @@ function createHistoryScene(host, { onSelectTurn, onHover } = {}) {
         root.add(c);
       }
       const doing = !a.end && a.live;
-      const title = a.stage ? STAGE_LABEL[a.stage] : agentLabel(a.type);
-      const sub = a.stage ? (a.verdict === 'fail' ? 'reprovou: volta para o Engenheiro' : a.verdict === 'pass' ? 'aprovou o resultado' : doing ? STAGE_DOING[a.stage] : STAGE_DONE[a.stage]) : clip(a.desc || 'agente ajudante', 34);
+      const support = supportLabel(a.type);
+      const title = support || (a.stage ? STAGE_LABEL[a.stage] : agentLabel(a.type));
+      const sub = a.stage ? (a.verdict === 'fail' ? 'reprovou: volta para o Engenheiro' : a.verdict === 'pass' ? 'aprovou o resultado' : support ? (doing ? 'trabalhando' : 'terminou') : doing ? STAGE_DOING[a.stage] : STAGE_DONE[a.stage]) : clip(a.desc || 'agente ajudante', 34);
       const lab = label(`stage ${a.verdict === 'fail' ? 'failed' : doing ? 'active' : 'done'} quiet`, [['n', title], ['m', sub]]);
       // alternate heights so neighbouring agent cards don't cover each other
       lab.o.position.set(node.x, node.y + (agents.length % 2 ? 2.35 : 1.05), node.z);
@@ -3224,20 +3246,21 @@ const STATUS_PT = {
   ended: 'Encerrado',
 };
 const STAGE_PT = { pending: 'Aguardando', active: 'Em andamento', done: 'Concluído', failed: 'Reprovado', stale: 'Sem atividade' };
-const RUN_PT = { running: 'Em andamento', complete: 'Entregue', blocked: 'Bloqueado pelo QA', waiting: 'Aguardando próxima etapa' };
+const RUN_PT = { running: 'Em andamento', complete: 'Entregue', blocked: 'Reprovado, aguardando correção', waiting: 'Aguardando próxima etapa' };
 const STAGE_LABEL = { plan: 'Tech Lead', build: 'Engenheiro', test: 'QA', ship: 'DevOps' };
 // what each stage does, in plain words
 const STAGE_DESC = {
-  plan: 'Lê o seu pedido e o código, e escreve um plano: o que mudar e como saber se ficou certo.',
+  plan: 'O scout mede complexidade, impacto e risco; o Tech Lead escreve o plano; com risco de segurança, há um portão extra. Depois, você aprova.',
   build: 'Segue o plano e faz as mudanças no código.',
-  test: 'Confere se cada item do plano foi atendido e dá o veredito: aprovado ou reprovado.',
-  ship: 'Salva as mudanças (commit), envia para o Git e abre o pedido de revisão (pull request).',
+  test: 'O QA confere cada item do plano, um revisor independente lê o diff e tudo é testado de novo com a versão atual da base.',
+  ship: 'Envia as mudanças para o Git e abre o pedido de revisão (pull request). O merge é seu.',
 };
 /** Friendly name for a subagent: "Tech Lead" instead of "agent-fleet-3d:tech-lead". */
-const agentName = (a) => (a.stage ? STAGE_LABEL[a.stage] : agentLabel(a.type));
+const agentName = (a) => supportLabel(a.type) || (a.stage ? STAGE_LABEL[a.stage] : agentLabel(a.type));
 // all actions in a turn, including the ones its helper agents did
 const turnActions = (t) => t.tools.length + t.agents.reduce((n, a) => n + (a.tools?.length || 0), 0);
-const VERDICT_PT = { pass: 'O QA aprovou', fail: 'O QA reprovou' };
+const VERDICT_PT = { pass: 'Aprovou', fail: 'Reprovou' };
+const verdictBy = (s) => `${s.by || 'QA'}: ${VERDICT_PT[s.verdict].toLowerCase()}`;
 // short badge for the chat list, by chatStatus()
 const BADGE = { waiting: ['waiting', 'esperando você'], working: ['running', 'trabalhando'], blocked: ['error', 'barrado no QA'], error: ['error', 'terminou com erro'], shipped: ['thinking', 'entregue no Git'] };
 const iconEl = (key, cls = '') => {
@@ -3706,9 +3729,9 @@ function renderPipelineDrawer(det) {
     const a = s?.agentId && det.agents.find((x) => x.id === s.agentId);
     if (!a) return body.append(el('p', 'hint pad', 'Esta etapa ainda não começou. Ela começa quando a etapa anterior terminar.'));
     if (s.history?.length > 1) {
-      body.append(el('p', 'sub-h pad', 'Tentativas'));
+      body.append(el('p', 'sub-h pad', 'Quem trabalhou nesta etapa'));
       const ul = el('ul', 'agents');
-      s.history.forEach((h, i) => ul.append(item(button('agent-btn', () => selectStage({ type: 'agent', id: h.id }), el('span', `dot ${h.verdict === 'fail' ? 'error' : h.status}`), el('span', 'n', `${i + 1}ª tentativa`), el('span', 's', h.verdict ? (h.verdict === 'pass' ? 'aprovada' : 'reprovada') : STATUS_PT[h.status] || '')))));
+      s.history.forEach((h) => ul.append(item(button('agent-btn', () => selectStage({ type: 'agent', id: h.id }), el('span', `dot ${h.verdict === 'fail' ? 'error' : h.status}`), el('span', 'n', h.label), el('span', 's', h.verdict ? (h.verdict === 'pass' ? 'aprovou' : 'reprovou') : STATUS_PT[h.status] || '')))));
       body.append(ul);
     }
     body.append(...agentTimeline(a));
@@ -3723,8 +3746,8 @@ function renderPipelineDrawer(det) {
   }
   head.append(
     el('h3', null, 'Pipeline de entrega'),
-    el('p', null, 'Seu pedido passa por 4 especialistas, um depois do outro: o Tech Lead planeja, o Engenheiro escreve o código, o QA testa e, se estiver tudo certo, o DevOps envia para o Git.'),
-    el('p', 'how', 'Se o QA reprovar, o trabalho volta para o Engenheiro corrigir e depois é testado de novo. Clique numa etapa para ver o que ela fez.'),
+    el('p', null, 'Seu pedido passa por 4 estações: na primeira, o risco é medido e o plano é escrito para você aprovar; depois o Engenheiro escreve o código; na terceira, ele é testado, revisado e testado de novo com a base atual; por fim, o DevOps envia para o Git.'),
+    el('p', 'how', 'Se algo for reprovado na terceira estação, o trabalho volta para o Engenheiro corrigir e é testado de novo. Clique numa etapa para ver o que ela fez.'),
   );
   for (const f of det.flows) {
     if (!f.run) continue;
@@ -3738,12 +3761,12 @@ function renderPipelineDrawer(det) {
       const b = button(`stage-btn ${s.status}`, () => selectStage({ type: 'stage', sid: f.sid, key: s.key }), iconEl(s.key), el('span', 'n', s.label), el('span', 'm', meta));
       if (s.status === 'pending') b.append(el('span', 's', STAGE_DESC[s.key]));
       if (s.status === 'active') b.append(el('span', 's', s.step || ''));
-      if (s.key === 'test' && s.verdict) b.append(el('span', 's ' + s.verdict, VERDICT_PT[s.verdict]));
+      if (s.key === 'test' && s.verdict) b.append(el('span', 's ' + s.verdict, verdictBy(s)));
       if (s.key === 'ship' && s.status === 'done' && s.result) b.append(el('span', 's', s.result.split('\n').pop()));
       ol.append(item(b));
     }
     box.append(ol);
-    if (f.run.reworks) box.append(el('p', 'hint', `O QA encontrou problemas e devolveu para o Engenheiro corrigir ${f.run.reworks === 1 ? '1 vez' : `${f.run.reworks} vezes`}.`));
+    if (f.run.reworks) box.append(el('p', 'hint', `O trabalho voltou para o Engenheiro corrigir ${f.run.reworks === 1 ? '1 vez' : `${f.run.reworks} vezes`}.`));
     if (f.runs > 1) box.append(el('p', 'hint', `Este chat passou pelo pipeline ${f.runs} vezes; a cena mostra a última.`));
     body.append(box);
   }

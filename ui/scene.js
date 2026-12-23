@@ -396,7 +396,7 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
       else if (s.status === 'active') line2 = s.step || 'Em andamento';
       else if (s.status === 'done' && s.key === 'ship' && s.result) line2 = s.result.split('\n').pop();
       else if (s.status === 'done') line2 = `${STAGE_DID[i]} em ${fmtDur(s.dur)}`;
-      else if (s.status === 'failed') line2 = `Reprovou em ${fmtDur(s.dur)}`;
+      else if (s.status === 'failed') line2 = s.by ? `${s.by}: reprovou` : `Reprovou em ${fmtDur(s.dur)}`;
       const meta = [s.attempts > 1 ? (s.key === 'build' ? `retrabalho ${s.attempts - 1}` : `${s.attempts}ª tentativa`) : null, s.skill && isFocus ? `skill ${s.skill}` : null].filter(Boolean).join(' · ');
       fillCard(st.label.card, [
         ['n', label],
@@ -424,7 +424,7 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
     const shipped = ship?.status === 'done';
     fillCard(row.gitLabel.card, [
       ['n', 'Git (repositório)'],
-      ['s', shipped ? 'Entregue' : run?.status === 'blocked' ? 'Bloqueado pelo QA' : isFocus ? 'Aguardando DevOps' : null],
+      ['s', shipped ? 'Entregue' : run?.status === 'blocked' ? 'Aguardando correção' : isFocus ? 'Aguardando DevOps' : null],
       ['m', isFocus && flow.completed ? `${flow.completed} entrega${flow.completed > 1 ? 's' : ''} nesta sessão` : null],
     ]);
     row.gitLabel.card.className = `fcard git ${shipped ? 'done' : 'pending'} ${isFocus ? 'focus' : 'quiet'}`;
@@ -434,7 +434,7 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
     const testFailed = run?.stages[2].status === 'failed';
     row.arc.visible = row.arcHead.visible = reworks > 0 || testFailed;
     row.arcLabel.obj.visible = row.arc.visible && isFocus;
-    fillCard(row.arcLabel.card, [['n', testFailed ? (run.stages[1].status === 'active' ? 'Retrabalho em andamento' : 'QA reprovou') : `Retrabalho ×${reworks}`]]);
+    fillCard(row.arcLabel.card, [['n', testFailed ? (run.stages[1].status === 'active' ? 'Retrabalho em andamento' : `${run.stages[2].by || 'QA'}: reprovou`) : `Retrabalho ×${reworks}`]]);
     row.arcLabel.card.className = `fcard rework ${testFailed ? 'hot' : ''}`;
 
     // packet target

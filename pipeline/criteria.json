@@ -1,0 +1,57 @@
+{
+  "version": "1",
+  "maxReworks": 3,
+  "grades": ["baixo", "medio", "alto", "nao-avaliado"],
+  "complexidade": {
+    "pergunta": "Quantos caminhos existem?",
+    "alto": "muitos caminhos que dependem uns dos outros, exceções difíceis de prever, ou ainda não se sabe como resolver",
+    "medio": "alguns caminhos alternativos, todos já entendidos",
+    "baixo": "praticamente um caminho só, com poucas exceções"
+  },
+  "impacto": {
+    "pergunta": "Quantos lugares mudam? Lugar é módulo, tela, endpoint, job, tabela ou serviço que a demanda obriga a mudar.",
+    "alto": "a mudança se espalha por várias partes do sistema ou por mais de um repositório",
+    "medio": "mexe em algumas partes ligadas entre si",
+    "baixo": "fica em um ponto isolado"
+  },
+  "risco": {
+    "comportamento": {
+      "alto": "muda algo de que outros dependem",
+      "medio": "muda algo existente, de propósito e com teste",
+      "baixo": "só acrescenta",
+      "protecao": "teste de regressão do comportamento atual"
+    },
+    "contrato": {
+      "alto": "quem consome precisa mudar",
+      "medio": "muda sem quebrar ninguém",
+      "baixo": "não muda",
+      "protecao": "versão nova do contrato, mantendo a atual"
+    },
+    "dados": {
+      "alto": "apaga, transforma ou não tem volta",
+      "medio": "muda a estrutura e dá para voltar",
+      "baixo": "não mexe",
+      "protecao": "migração ensaiada e backup"
+    },
+    "seguranca": {
+      "alto": "login, permissão, pagamento, dados pessoais ou acesso externo",
+      "medio": "dependência nova ou configuração",
+      "baixo": "não toca",
+      "protecao": "requisitos do SECURITY.md atendidos"
+    },
+    "degradacao": {
+      "alto": "pode derrubar ou travar o serviço",
+      "medio": "pode ficar mais lento, com limite ou alternativa",
+      "baixo": "sem efeito perceptível",
+      "protecao": "teste de carga"
+    }
+  },
+  "pisos": {
+    "login": "seguranca",
+    "permissao": "seguranca",
+    "pagamento": "seguranca",
+    "dados-pessoais": "seguranca",
+    "acesso-externo": "seguranca",
+    "dados-sem-volta": "dados"
+  }
+}

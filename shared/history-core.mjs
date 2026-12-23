@@ -2,7 +2,7 @@
 // Turns a transcript into: meta (for the chat list), turns (for the 3D history) and hook-shaped
 // events (fed to the fleet reducer to rebuild the pipeline view of sessions that never ran our hooks).
 import { clip, summarize, skillOf, category } from './steps.mjs';
-import { stageOf, verdictOf, createState, apply, projectDetail } from './fleet-core.mjs';
+import { stageOf, verdictOf, baseMoved, createState, apply, projectDetail } from './fleet-core.mjs';
 
 export const MAX_TOOLS_PER_HISTORY = 1500;
 
@@ -229,7 +229,7 @@ export function outcomeOf(turns) {
   let pipelineStatus = null;
   if (staged.length) {
     const end = staged[staged.length - 1];
-    if (end.stage === 'ship' && !end.err) pipelineStatus = 'complete';
+    if (end.stage === 'ship' && !end.err && !baseMoved(end.result)) pipelineStatus = 'complete';
     else if (end.stage === 'test' && end.verdict === 'fail') pipelineStatus = 'blocked';
     else pipelineStatus = 'partial';
   }
