@@ -132,7 +132,7 @@ export function apply(state, ev) {
       break;
     }
     case 'PreToolUse':
-      a.status = 'running';
+      a.status = ['AskUserQuestion', 'ExitPlanMode'].includes(ev.tool) ? 'waiting' : 'running'; // these two only end with the user's answer
       a.step = ev.step || ev.tool;
       a.tool = ev.tool;
       a.tools++;
@@ -297,6 +297,20 @@ function flowsOf(pr, now) {
     .sort((x, y) => (y.run ? 1 : 0) - (x.run ? 1 : 0) || x.started - y.started);
 }
 
+/**
+ * What the user has to do now, or null when the work goes on without them.
+ * run: summary from projectDetail (may be null); status: the session's; busy: Claude is working right now.
+ */
+export function userTurn({ run = null, status = null, step = '', busy = false }) {
+  const asking = run?.stages.find((s) => s.status === 'active' && s.agentStatus === 'waiting');
+  if (status === 'waiting' || asking) return { kind: 'answer', title: 'Responda ao Claude', text: asking?.step || step || 'Ele parou e está esperando a sua resposta no chat.' };
+  if (busy || !run || run.status === 'running') return null;
+  if (run.status === 'complete') return { kind: 'merge', title: 'Revise e faça o merge', text: 'O PR está aberto. O merge é sempre seu; se já fez, não falta nada.' };
+  if (run.status === 'blocked') return { kind: 'decide', title: 'Decida o que fazer', text: `${run.stages[2].by || 'QA'} reprovou e o trabalho parou. Peça a correção ou mude o plano no chat.` };
+  if (run.current === 'build' && run.stages[0].status === 'done') return { kind: 'approve', title: 'Aprove o plano', text: 'O plano está pronto e o código só começa com o seu ok. Responda no chat.' };
+  return { kind: 'resume', title: 'Peça para continuar', text: 'O pipeline parou no meio. Escreva no chat para ele seguir.' };
+}
+
 export function listProjects(state, now = Date.now(), { includeInactive = false } = {}) {
   const out = [];
   for (const pr of state.projects.values()) {
@@ -442,6 +456,13 @@ export function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
     emit({ t, e: 'SubagentStop', sid: s.sid, proj: s.proj, aid: st.aid, at: st.at, msg, verdict });
     emit({ t, e: 'PostToolUse', sid: s.sid, proj: s.proj, tool: 'Agent', tuid: st.tuid });
     s.stage = null;
+    // the plan always stops for the user's approval; one session waits long enough to be seen
+    if (st.key === 'plan' && (!fast || s.proj.id === 'demo-mobile')) {
+      emit({ t, e: 'Stop', sid: s.sid, proj: s.proj });
+      s.phase = 'approval';
+      s.idleUntil = t + (fast ? 120000 : 9000) / speed;
+      return;
+    }
     if (st.key === 'test' && verdict === 'fail') {
       s.reworkPending = true;
       return startStage(s, 'build', t);
@@ -459,6 +480,11 @@ export function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
     if (s.phase === 'idle') {
       if (t > s.idleUntil) startTask(s, t);
       return;
+    }
+    if (s.phase === 'approval') {
+      if (t < s.idleUntil) return;
+      emit({ t, e: 'UserPromptSubmit', sid: s.sid, proj: s.proj, step: 'Prompt: aprovado' });
+      return startStage(s, 'build', t);
     }
     const st = s.stage;
     const base = { t, sid: s.sid, proj: s.proj, aid: st.aid, at: st.at };

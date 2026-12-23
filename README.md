@@ -2,7 +2,7 @@
 
 # Agent Fleet 3D
 
-**Veja todos os seus chats do Claude Code em 3D e passe cada tarefa por um time de agentes: Tech Lead, Engenheiro, QA e DevOps.**
+**Veja todos os seus chats do Claude Code como um jogo em pixel art e passe cada tarefa por um time de agentes: Tech Lead, Engenheiro, QA e DevOps.**
 <br/>
 **Cada etapa usa as skills do Tech Leads Club, escolhidas sem pagar o catálogo inteiro em tokens.**
 
@@ -10,10 +10,10 @@
 ![Node 18+](https://img.shields.io/badge/node-%E2%89%A518-15304b)
 ![Zero dependências](https://img.shields.io/badge/depend%C3%AAncias-0-138a7d)
 ![94 skills](https://img.shields.io/badge/skills%20TLC-94-c98500)
-![Testes](https://img.shields.io/badge/testes-30%2F30-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.7.0-1b3a59)
+![Testes](https://img.shields.io/badge/testes-34%2F34-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.8.0-1b3a59)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-647d99)
 
-<img src="docs/media/demo.gif" alt="Dashboard: lista de chats à esquerda, o histórico do chat selecionado como uma esteira 3D com balões para os pedidos e ícones para cada ação, a visão do pipeline e o agrupamento por status" width="860" />
+<img src="docs/media/demo.gif" alt="Dashboard: lista de chats à esquerda, o histórico do chat selecionado como uma trilha em pixel art, com placas para os pedidos e itens para cada ação, a visão do pipeline e o agrupamento por status" width="860" />
 
 [Instalar](#instalação) · [Usar](#uso) · [Pipeline](#o-pipeline) · [Como funciona](#como-funciona) · [Roteador de skills](#roteador-de-skills) · [Visualizações](#visualizações) · [Desenvolvimento](#desenvolvimento)
 
@@ -28,9 +28,11 @@ Um plugin do Claude Code com três partes que trabalham juntas:
 | | O que faz |
 | --- | --- |
 | **Pipeline de agentes** | `/agent-fleet-3d:pipeline <tarefa>` mede o risco, escreve o plano, **para para você aprovar**, implementa, testa, revisa o diff, testa de novo com a base atual e abre o PR. Se algo for reprovado, a tarefa volta para o Engenheiro, até três vezes. |
-| **Histórico em 3D** | À esquerda, **todos os chats do Claude Code salvos no computador**, inclusive os que nunca usaram o plugin, com busca, agrupamento por data, projeto ou **status** e filtros. Ao clicar num chat, o histórico dele vira uma esteira em 3D: cada pedido seu é um balão, cada ação do Claude é um ícone (página para leitura, lápis para edição, terminal para comando, globo para web, livro para skill…) e cada agente ajudante é um robô que sai da esteira. O painel da direita explica tudo em português simples. |
-| **Pipeline em 3D** | Nos chats que rodaram o pipeline, o botão **Pipeline** mostra as quatro estações ligadas por uma esteira, a etapa atual, o tempo de cada uma e o retrabalho quando o QA reprova. Funciona ao vivo e também para chats antigos. |
+| **Histórico em pixel art** | À esquerda, **todos os chats do Claude Code salvos no computador**, inclusive os que nunca usaram o plugin, com busca, agrupamento por data, projeto ou **status** e filtros. Ao clicar num chat, o histórico dele vira uma trilha num mapa de jogo dos anos 80: cada pedido seu é uma placa, cada ação do Claude é um item no chão (livro para leitura, pena para edição, espada para comando, globo para web, cristal para skill…) e cada agente ajudante é um personagem fora da trilha. O herói fica onde o chat está agora; clicar num pedido só move a câmera. O painel da direita explica tudo em português simples. |
+| **Pipeline em pixel art** | Nos chats que rodaram o pipeline, o botão **Pipeline** mostra um mapa com a torre do Tech Lead, a forja do Engenheiro, o castelo do QA, o porto do DevOps e o baú do Git. O herói fica na etapa atual, que ganha a etiqueta **Agora: etapa 2 de 4**; a estrada já feita é colorida e a que falta é cinza. O que depende de você aparece em rosa, com **Sua vez**, e entre a torre e a forja há um portão que só abre quando você aprova o plano. O caminho de volta aparece quando algo é reprovado. Funciona ao vivo e também para chats antigos. |
 | **Roteador de skills** | As 94 skills do [Tech Leads Club](https://agent-skills.techleads.club/skills/) ficam no plugin. Cada agente do pipeline usa as dele, e nos seus pedidos comuns um índice local escolhe a skill certa. Carregar o catálogo inteiro custaria cerca de 12.700 tokens por sessão; uma sugestão custa de 60 a 200, e nada quando nenhuma skill se aplica. |
+
+<img src="docs/media/sua-vez.png" alt="Pipeline parado no portão: estrada colorida até o Tech Lead, cinza daí em diante, e o aviso rosa Sua vez: aprove o plano" width="860" />
 
 Tudo roda na sua máquina: o dashboard só aceita conexões do próprio computador (`127.0.0.1`), e nenhum chat sai dele.
 
@@ -38,19 +40,19 @@ Tudo roda na sua máquina: o dashboard só aceita conexões do próprio computad
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/historico.png" alt="Histórico de um chat com três pedidos: balões na esteira e ícones coloridos para cada ação; à direita, o pedido selecionado com o resumo, a resposta e o passo a passo" /></td>
-    <td width="50%"><img src="docs/media/historico-pipeline.png" alt="Histórico de um chat que rodou o pipeline: cada agente sai da esteira com o ícone da sua etapa, e o QA reprovado aparece em vermelho" /></td>
+    <td width="50%"><img src="docs/media/historico.png" alt="Histórico de um chat com três pedidos: placas na trilha e um item para cada ação; à direita, o pedido selecionado com o resumo, a resposta e o passo a passo" /></td>
+    <td width="50%"><img src="docs/media/historico-pipeline.png" alt="Histórico de um chat que rodou o pipeline: cada agente é um personagem fora da trilha, e a revisão reprovada aparece em vermelho, com um monstro ao lado" /></td>
   </tr>
   <tr>
-    <td><b>Histórico.</b> Cada balão é um pedido seu; os ícones depois dele mostram o que o Claude fez, na ordem. À direita, um resumo em frases simples ("Leu 2 arquivos, editou 1 arquivo…") e o passo a passo com ícones.</td>
-    <td><b>Agentes ajudantes.</b> Cada agente sai da esteira com o seu ícone: prancheta para o Tech Lead, engrenagem para o Engenheiro, escudo para o QA e foguete para o DevOps. O QA reprovado aparece em vermelho.</td>
+    <td><b>Histórico.</b> Cada placa é um pedido seu; os itens depois dela mostram o que o Claude fez, na ordem. À direita, um resumo em frases simples ("Leu 2 arquivos, editou 1 arquivo…") e o passo a passo com ícones.</td>
+    <td><b>Agentes ajudantes.</b> Cada agente é um personagem: mago para o Tech Lead, ferreiro para o Engenheiro, cavaleiro para o QA e capitão para o DevOps. O que foi reprovado aparece em vermelho.</td>
   </tr>
   <tr>
-    <td><img src="docs/media/retrabalho.png" alt="Visão do pipeline do mesmo chat: estações Tech Lead, Engenheiro, QA e DevOps, com o caminho de retrabalho do QA de volta ao Engenheiro" /></td>
+    <td><img src="docs/media/retrabalho.png" alt="Mapa do pipeline: torre, forja, castelo, porto e baú do Git, com o caminho de retrabalho do castelo de volta à forja" /></td>
     <td><img src="docs/media/agrupar-status.png" alt="Lista de chats agrupada por status: Trabalhando agora, Barrado nos testes, Terminou com erro e Entregue no Git" /></td>
   </tr>
   <tr>
-    <td><b>Pipeline.</b> Seu pedido passa pelas quatro estações; cada uma diz o que fez ("Planejou em 48s", "Aprovou em 2 min") e o caminho de retrabalho aparece quando o QA reprova.</td>
+    <td><b>Pipeline.</b> Seu pedido passa por quatro lugares; cada um diz o que fez ("Planejou em 48s", "Aprovou em 2 min") e o caminho de retrabalho aparece quando o QA reprova.</td>
     <td><b>Agrupar por status.</b> Primeiro o que precisa de você: esperando sua resposta, trabalhando agora, barrado nos testes, terminou com erro, entregue no Git e concluído.</td>
   </tr>
   <tr>
@@ -59,7 +61,7 @@ Tudo roda na sua máquina: o dashboard só aceita conexões do próprio computad
   </tr>
   <tr>
     <td><b>Agrupar e filtrar.</b> Por data, projeto ou status, e só os ativos, com pipeline, sem pipeline ou com erros.</td>
-    <td><b>Tema claro.</b> Segue o tema do sistema.</td>
+    <td><b>Dia e noite.</b> No tema claro do sistema é dia; no escuro, é noite.</td>
   </tr>
 </table>
 
@@ -68,7 +70,7 @@ Tudo roda na sua máquina: o dashboard só aceita conexões do próprio computad
 
 ## Instalação
 
-**Requisito:** [Node.js](https://nodejs.org) 18 ou mais, instalado no computador. Não há `npm install`; o three.js já vem embutido.
+**Requisito:** [Node.js](https://nodejs.org) 18 ou mais, instalado no computador. Não há `npm install`.
 
 **No app do Claude (Windows ou Mac)**
 1. Baixe o zip do plugin: no GitHub, **Code → Download ZIP**. O zip baixado já serve para o upload.
@@ -117,27 +119,31 @@ A escolha de agrupamento e filtro fica salva no navegador. Cada chat mostra o st
 
 ### 3. Leia o histórico
 
-Cada ação tem um ícone em 3D, e a legenda embaixo da cena usa os mesmos ícones:
+Cada ação é um item na trilha, e a legenda embaixo do mapa usa os mesmos desenhos:
 
-| Ícone | Significa |
+| Desenho | Significa |
 | --- | --- |
-| 💬 Balão dourado | Um pedido seu. O selecionado brilha e mostra o texto |
-| 📄 Página azul | Leu um arquivo |
-| 🔍 Lupa | Buscou no código (procurar texto, listar arquivos) |
-| ✏️ Lápis | Editou um arquivo |
-| 📄➕ Página com sinal de mais | Criou um arquivo novo |
-| `>_` Terminal | Rodou um comando |
-| 🌐 Globo | Pesquisou ou abriu uma página na web |
-| 📖 Livro aberto | Consultou uma skill (manual de instruções) |
-| 📋 Prancheta | Atualizou a lista de tarefas |
-| 🔌 Tomada | Usou um conector (Jira, GitHub, Slack…) |
-| 🤖 Robô | Um agente ajudante que o Claude chamou |
-| Ícone vermelho | Aquela ação deu erro |
-| Ponto pulsando no fim | O chat está ativo agora |
+| Placa | Um pedido seu. Clique para a câmera ir até ela e o texto aparecer na caixa de diálogo |
+| Herói | Onde o chat está agora. **Sua vez!** em rosa quer dizer que o Claude espera você |
+| Trecho cinza no fim | O que ainda vem, enquanto o chat está aberto |
+| Livro | Leu um arquivo |
+| Lupa | Buscou no código (procurar texto, listar arquivos) |
+| Pena | Editou um arquivo |
+| Pergaminho | Criou um arquivo novo |
+| Espada | Rodou um comando |
+| Globo | Pesquisou ou abriu uma página na web |
+| Cristal | Consultou uma skill (manual de instruções) |
+| Prancheta | Atualizou a lista de tarefas |
+| Chave | Usou um conector (Jira, GitHub, Slack…) |
+| Moeda | Qualquer outra ação |
+| Personagem | Um agente ajudante que o Claude chamou |
+| Caveira | Aquela ação deu erro |
+| Monstro vermelho | O agente ao lado reprovou o trabalho ou deu erro |
+| Brilho piscando no fim | O chat está ativo agora |
 
-Os agentes do pipeline usam os ícones das estações: prancheta (Tech Lead), engrenagem (Engenheiro), escudo (QA) e foguete (DevOps).
+Os agentes do pipeline têm roupa própria: mago (Tech Lead), ferreiro (Engenheiro), cavaleiro (QA) e capitão (DevOps). Cada projeto fica numa região do mapa: campo, deserto ou neve.
 
-A esteira faz curvas quando o chat é longo, então o começo fica na frente e o fim lá atrás. Clique num balão ou num pedido do painel. O painel explica em português simples o que você pediu, um resumo do que o Claude fez ("Leu 3 arquivos, editou 2 arquivos e rodou 1 comando."), o que ele respondeu, quais agentes ajudaram e o passo a passo, com ícone e duração de cada ação.
+A trilha faz curvas quando o chat é longo. Arraste ou use a roda do mouse para andar pelo mapa, e Ctrl + roda para mudar o zoom. Clique numa placa ou num pedido do painel. O painel explica em português simples o que você pediu, um resumo do que o Claude fez ("Leu 3 arquivos, editou 2 arquivos e rodou 1 comando."), o que ele respondeu, quais agentes ajudaram e o passo a passo, com ícone e duração de cada ação.
 
 ### 4. Rode uma tarefa pelo pipeline
 
@@ -145,18 +151,21 @@ A esteira faz curvas quando o chat é longo, então o começo fica na frente e o
 /agent-fleet-3d:pipeline adicionar endpoint /health com teste
 ```
 
-O chat aparece no topo da lista. Use o botão **Pipeline** para ver as estações; os agentes trocam o trabalho por arquivos numa pasta `.agent-pipeline/<tarefa>/` do projeto, que fica fora do git.
+O chat aparece no topo da lista. Use o botão **Pipeline** para ver o mapa da entrega; os agentes trocam o trabalho por arquivos numa pasta `.agent-pipeline/<tarefa>/` do projeto, que fica fora do git.
 
 | No pipeline | Significa |
 | --- | --- |
-| 💬 Balão no começo | Seu pedido, que entra no pipeline |
-| 📋 Prancheta, ⚙️ engrenagem, 🛡️ escudo, 🚀 foguete | As estações do Tech Lead, Engenheiro, QA e DevOps |
-| Ícone apagado | A etapa ainda não começou; o cartão diz o que ela vai fazer ("Vai testar") |
-| Ícone âmbar girando, com anel | Etapa em andamento; o cartão mostra o passo atual |
-| Ícone turquesa | Etapa concluída; o cartão diz o que fez e quanto levou ("Planejou em 48s") |
-| Ícone vermelho e caminho no chão | O QA, a revisão do diff ou o reteste reprovou; o trabalho volta para o Engenheiro corrigir |
-| Ícone de branch no fim | O Git: fica turquesa quando o DevOps enviou o commit e abriu o PR |
-| Ícones pequenos atrás da estação | As últimas ações daquela etapa |
+| Casa no começo | Seu pedido. O herói sai dela com a tarefa na cabeça e anda até a etapa atual |
+| Estrada colorida e estrada cinza | O que já foi feito e o que falta |
+| Moldura piscando e etiqueta | A etapa atual. Amarela: o agente está trabalhando. Rosa: é a sua vez |
+| Portão | Fechado até você aprovar o plano |
+| Torre, forja, castelo e porto | Os lugares do Tech Lead, do Engenheiro, do QA e do DevOps |
+| Lugar escuro | A etapa ainda não começou; o cartão diz o que ela vai fazer ("Vai testar") |
+| Luz piscando e cartão amarelo | Etapa em andamento; o cartão mostra o passo atual |
+| Bandeira verde | Etapa concluída; o cartão diz o que fez e quanto levou ("Planejou em 48s") |
+| Bandeira vermelha, caminho extra e monstros | O QA, a revisão do diff ou o reteste reprovou; o trabalho volta para o Engenheiro corrigir |
+| Baú no fim | O Git: abre quando o DevOps enviou o commit e abriu o PR |
+| Itens ao lado do personagem | As últimas ações daquela etapa |
 
 ### Comandos
 
@@ -212,14 +221,14 @@ flowchart LR
   R --> F[("~/.agent-fleet/events.jsonl")]
   E --> F
   F -->|"lê o arquivo continuamente"| S["server/server.mjs<br/>HTTP + SSE"]
-  S -->|"atualização ao vivo"| U["Dashboard 3D"]
+  S -->|"atualização ao vivo"| U["Dashboard em pixel art"]
 ```
 
 1. **Histórico.** O servidor lê os chats que o Claude Code grava em `~/.claude/projects/` (no Windows, `%USERPROFILE%\.claude\projects`), um arquivo `.jsonl` por chat, e os subagentes em `<chat>/subagents/`. Só relê o que mudou desde a última leitura e guarda um índice em `~/.agent-fleet/history-index.json`. Para chats antigos, o pipeline é reconstruído a partir do próprio arquivo.
 1. **Coleta ao vivo.** Hooks do Claude Code gravam um evento compacto a cada ação: sessão, subagente, ferramenta e um resumo legível do passo (`Edit checkout.ts`, `Rodar testes`, `Delegando: mapear módulos`). Eles rodam em segundo plano e não atrasam o agente.
 2. **Projeto.** O projeto é a raiz git mais próxima da pasta onde o agente está.
 3. **Estado.** Um reducer (`shared/fleet-core.mjs`) transforma eventos em agentes com estado. Cada subagente do tipo `tech-lead`, `engineer`, `qa` ou `devops` vira uma etapa do pipeline daquela sessão; scout e segurança aparecem na estação do Tech Lead, e revisão e reteste na do QA; o veredito do QA é lido da última mensagem dele. O mesmo código roda no servidor e no navegador.
-4. **Tela.** O servidor envia as mudanças por SSE; a cena 3D é desenhada com three.js.
+4. **Tela.** O servidor envia as mudanças por SSE; o mapa é desenhado em canvas 2D, com sprites próprios escritos em `ui/pixel.js`.
 
 <details>
 <summary><b>Exemplo de evento gravado</b></summary>
@@ -248,7 +257,7 @@ flowchart LR
 - Uma nova execução do pipeline começa quando o scout ou o Tech Lead é chamado de novo depois que outras etapas já rodaram.
 - A cena mostra até 4 sessões do projeto, uma por linha; as demais aparecem no painel.
 - Subagentes fora do pipeline aparecem como pontos ao lado da sessão e saem 2 minutos depois de terminar.
-- Cada agente guarda os últimos 40 passos; cada estação mostra os 8 mais recentes.
+- Cada agente guarda os últimos 40 passos; cada lugar do mapa mostra os 4 mais recentes.
 - O arquivo de eventos é rotacionado em 20 MB.
 
 </details>
@@ -367,12 +376,12 @@ O teste falha se a acurácia ficar abaixo de 90%.
 
 ## Visualizações
 
-A visão atual é o **fluxo**: estações em sequência, ligadas por uma esteira, uma linha por sessão. A visão anterior em órbitas foi substituída por ela. Todas as visões usam os mesmos dados, então adicionar uma nova não mexe na coleta.
+A visão atual é um **mapa em pixel art**, no estilo dos jogos de aventura dos anos 80. Ela substituiu a cena em 3D da versão 0.7. O nome do plugin e os comandos continuam os mesmos. Todas as visões usam os mesmos dados, então adicionar uma nova não mexe na coleta.
 
 Próximas propostas, detalhadas em [docs/visualizacoes.md](docs/visualizacoes.md):
 
 - [ ] **Linha do tempo do pipeline**, com a duração de cada etapa e de cada retrabalho, para achar gargalos
-- [ ] **Grafo de forças 3D** ligando agentes, arquivos e skills, mostrando quando dois agentes mexem no mesmo arquivo
+- [ ] **Grafo de forças** ligando agentes, arquivos e skills, mostrando quando dois agentes mexem no mesmo arquivo
 - [ ] **Cidade isométrica** com um prédio por projeto, para ver muitos pipelines de uma vez
 - [ ] **Mapa de calor do repositório**, mostrando onde no código os agentes estão mexendo
 
@@ -411,7 +420,7 @@ router/            índice, pontuação, hook e CLI
 telemetry/         captura de eventos dos hooks
 shared/            estado dos agentes, leitor de histórico e dados de demonstração
 server/            servidor HTTP + SSE e índice do histórico, sem dependências
-ui/                dashboard (three.js embutido em ui/vendor)
+ui/                dashboard: sprites (pixel.js), motor do mapa (world.js) e as duas cenas
 docs/              demo autônoma, prints e propostas de visualização
 test/              testes com node --test
 ```
@@ -460,5 +469,5 @@ O roteador é lexical: entende bem pedidos que usam o vocabulário das skills e 
 ## Créditos e licença
 
 - Skills em `skills-library/`: © [Tech Leads Club](https://github.com/tech-leads-club/agent-skills), licença MIT ([LICENSE-TLC](skills-library/LICENSE-TLC)). O commit de origem fica em `skills-library/.source-commit`.
-- [three.js](https://threejs.org): © autores do three.js, licença MIT.
+- Todos os desenhos são originais, feitos para este projeto. As fontes [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) e [VT323](https://fonts.google.com/specimen/VT323) vêm do Google Fonts (licença OFL).
 - Restante do projeto: [MIT](LICENSE) © Carlos.

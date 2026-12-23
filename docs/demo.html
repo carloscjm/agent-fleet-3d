@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Agent Fleet 3D</title>
+  <title>Agent Fleet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
 :root {
   --sky: #0f2236;
@@ -34,9 +34,9 @@
   --c-task: #c9d6e6;
   --c-mcp: #f0a37a;
   --c-agent: #e8eff7;
-  --font-ui: 'Barlow', system-ui, sans-serif;
-  --font-head: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
-  --font-code: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-ui: 'VT323', 'Courier New', monospace;
+  --font-head: 'Press Start 2P', 'Courier New', monospace;
+  --font-code: 'VT323', 'Courier New', monospace;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
@@ -127,7 +127,7 @@ button { font: inherit; color: inherit; }
   width: 100%;
   background: var(--sky-deep);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  
   padding: 8px 10px;
   color: var(--ink);
   font: inherit;
@@ -139,7 +139,7 @@ button { font: inherit; color: inherit; }
   text-align: left;
   background: none;
   border: 0;
-  border-radius: 8px;
+  
   padding: 11px 12px 11px 14px;
   cursor: pointer;
   position: relative;
@@ -153,7 +153,7 @@ button { font: inherit; color: inherit; }
   position: absolute;
   left: 0; top: 10px; bottom: 10px;
   width: 3px;
-  border-radius: 2px;
+  
   background: var(--running);
 }
 .project .row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
@@ -161,16 +161,16 @@ button { font: inherit; color: inherit; }
 .project .when { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
 .project .step { font: 12px/1.35 var(--font-code); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dots { display: flex; gap: 5px; align-items: center; height: 12px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--idle); }
+.dot { width: 8px; height: 8px;  background: var(--idle); }
 .dot.sub { width: 5px; height: 5px; }
-.dot.running { background: var(--running); box-shadow: 0 0 8px var(--running); }
+.dot.running { background: var(--running);  }
 .dot.thinking { background: var(--thinking); }
 .dot.waiting { background: var(--waiting); }
 .dot.error { background: var(--error); }
 .dots .count { font-size: 12px; color: var(--ink-3); margin-left: 4px; }
 .empty { padding: 18px 20px; color: var(--ink-2); font-size: 14px; }
 .empty button, .linkish {
-  background: none; border: 1px solid var(--line-strong); border-radius: 6px;
+  background: none; border: 1px solid var(--line-strong); 
   padding: 7px 12px; margin-top: 12px; cursor: pointer;
 }
 .projects footer {
@@ -181,7 +181,7 @@ button { font: inherit; color: inherit; }
 }
 .projects footer strong { color: var(--ink-2); font-weight: 600; }
 .conn { display: inline-flex; align-items: center; gap: 6px; }
-.conn::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--idle); }
+.conn::before { content: ''; width: 7px; height: 7px;  background: var(--idle); }
 .conn.live::before { background: var(--thinking); }
 .conn.demo::before { background: var(--waiting); }
 
@@ -196,7 +196,7 @@ button { font: inherit; color: inherit; }
 .title p { margin: 4px 0 0; font: 12.5px var(--font-code); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .chip {
-  font-size: 12.5px; padding: 2px 9px; border-radius: 999px;
+  font-size: 12.5px; padding: 2px 9px; 
   border: 1px solid var(--line-strong); color: var(--ink-2);
   background: color-mix(in srgb, var(--sky) 70%, transparent);
 }
@@ -205,7 +205,6 @@ button { font: inherit; color: inherit; }
 .chip.waiting { border-color: var(--waiting); }
 .chip.error { border-color: var(--error); }
 
-
 .legend {
   bottom: 18px; left: 24px;
   display: flex; gap: 14px; flex-wrap: wrap;
@@ -213,7 +212,7 @@ button { font: inherit; color: inherit; }
 }
 .legend { gap: 6px 14px; max-width: calc(100% - 400px); }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
-.legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.legend i { width: 9px; height: 9px;  display: inline-block; }
 .legend .ic svg { width: 16px; height: 16px; }
 .legend .sep { width: 1px; height: 14px; background: var(--line); }
 
@@ -223,17 +222,16 @@ button { font: inherit; color: inherit; }
 }
 .placeholder p { max-width: 34ch; margin: 0; }
 
-
 /* ---------- drawer ---------- */
 .drawer {
   position: absolute; top: 76px; right: 24px; bottom: 18px;
   width: 330px;
   background: color-mix(in srgb, var(--panel) 94%, transparent);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  
   display: flex; flex-direction: column;
   min-height: 0;
-  backdrop-filter: blur(6px);
+  
 }
 .drawer h3 { margin: 0; font: 600 17px/1.2 var(--font-head); }
 .drawer .head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
@@ -241,7 +239,7 @@ button { font: inherit; color: inherit; }
 .drawer .body { overflow-y: auto; padding: 8px 8px 14px; flex: 1; }
 .agents { list-style: none; margin: 0; padding: 0; }
 .agent-btn {
-  width: 100%; text-align: left; background: none; border: 0; border-radius: 7px;
+  width: 100%; text-align: left; background: none; border: 0; 
   padding: 8px 10px; cursor: pointer; display: grid; grid-template-columns: 12px 1fr; gap: 2px 10px; align-items: center;
 }
 .agent-btn:hover { background: var(--panel-2); }
@@ -256,9 +254,9 @@ button { font: inherit; color: inherit; }
 .timeline { list-style: none; margin: 8px 0 0; padding: 0 8px; position: relative; }
 .timeline li { position: relative; padding: 6px 0 6px 18px; border-left: 1px solid var(--line); }
 .timeline li::before {
-  content: ''; position: absolute; left: -4px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--idle);
+  content: ''; position: absolute; left: -4px; top: 11px; width: 7px; height: 7px;  background: var(--idle);
 }
-.timeline li.running::before { background: var(--running); box-shadow: 0 0 8px var(--running); }
+.timeline li.running::before { background: var(--running);  }
 .timeline li.error::before { background: var(--error); }
 .timeline li.done::before { background: var(--thinking); }
 .timeline .t { font: 12px/1.35 var(--font-code); overflow-wrap: anywhere; }
@@ -283,9 +281,9 @@ button { font: inherit; color: inherit; }
 /* ---------- pipeline bar (project list + drawer) ---------- */
 .pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 2px; }
 .pipe .seg { display: grid; gap: 3px; font-size: 11px; color: var(--ink-3); min-width: 0; }
-.pipe .seg i { display: block; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--idle) 45%, transparent); }
+.pipe .seg i { display: block; height: 5px;  background: color-mix(in srgb, var(--idle) 45%, transparent); }
 .pipe .seg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pipe .seg.active i { background: var(--running); box-shadow: 0 0 6px var(--running); }
+.pipe .seg.active i { background: var(--running);  }
 .pipe .seg.active span { color: var(--ink); font-weight: 600; }
 .pipe .seg.done i { background: var(--thinking); }
 .pipe .seg.failed i { background: var(--error); }
@@ -294,54 +292,20 @@ button { font: inherit; color: inherit; }
 .pstatus.blocked { color: var(--error); }
 .pstatus.complete { color: var(--thinking); }
 
-/* ---------- labels in the 3D flow ---------- */
-.fcard {
-  font: 12px/1.3 var(--font-ui);
-  color: var(--ink);
-  background: color-mix(in srgb, var(--panel) 90%, transparent);
-  border: 1px solid var(--line-strong);
-  border-top: 3px solid var(--idle);
-  border-radius: 7px;
-  padding: 5px 9px 6px;
-  max-width: 168px;
-  text-align: center;
-  white-space: nowrap;
-  pointer-events: auto;
-  cursor: pointer;
-  margin-bottom: 6px;
-}
-.fcard .n { font: 600 13.5px/1.2 var(--font-head); }
-.fcard .t { font-size: 11.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
-.fcard .s { font: 11.5px/1.3 var(--font-code); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
-.fcard .m { font-size: 11px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
-.fcard.quiet { opacity: 0.72; padding: 3px 8px; }
-.fcard.quiet .n { font-size: 12px; }
-.fcard.stage.active { border-top-color: var(--running); }
-.fcard.stage.active.waiting { border-top-color: var(--waiting); }
-.fcard.stage.active.error { border-top-color: var(--error); }
-.fcard.stage.done, .fcard.git.done { border-top-color: var(--thinking); }
-.fcard.stage.failed { border-top-color: var(--error); }
-.fcard.origin { border-top-color: var(--focus); margin: 6px 0 0; }
-.fcard.git { margin: 6px 0 0; }
-.fcard.origin.waiting { border-top-color: var(--waiting); }
-.fcard.git { cursor: default; }
-.fcard.rework { border-top-color: var(--waiting); cursor: default; font-size: 11.5px; }
-.fcard.rework.hot { border-top-color: var(--error); }
-.fcard.sel { border-color: var(--ink); }
-
+/* ---------- labels on the map ---------- */
 .top-actions { top: 20px; right: 24px; display: flex; gap: 8px; align-items: center; }
-.views { display: flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--panel) 85%, transparent); }
+.views { display: flex; border: 1px solid var(--line-strong);  overflow: hidden; background: color-mix(in srgb, var(--panel) 85%, transparent); }
 .views button { background: none; border: 0; padding: 7px 14px; cursor: pointer; color: var(--ink-2); }
 .views button[aria-pressed='true'] { background: var(--panel-2); color: var(--ink); font-weight: 600; }
 .recenter {
   background: color-mix(in srgb, var(--panel) 85%, transparent);
-  border: 1px solid var(--line-strong); border-radius: 8px;
+  border: 1px solid var(--line-strong); 
   padding: 7px 14px; cursor: pointer; color: var(--ink-2);
 }
 .recenter:hover { color: var(--ink); }
 
 /* ---------- drawer: flows and stages ---------- */
-.flow { border: 1px solid var(--line); border-radius: 9px; padding: 8px; margin: 6px 4px 10px; }
+.flow { border: 1px solid var(--line);  padding: 8px; margin: 6px 4px 10px; }
 .flow.focus { border-color: var(--line-strong); background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
 .flow-head { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; background: none; border: 0; padding: 2px 4px; cursor: pointer; text-align: left; }
 .flow-head .n { font: 600 15px/1.2 var(--font-head); }
@@ -351,17 +315,17 @@ button { font: inherit; color: inherit; }
 .sub-h { margin: 10px 4px 2px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
 .stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: st; }
 .stage-btn {
-  width: 100%; text-align: left; background: none; border: 0; border-radius: 7px; cursor: pointer;
+  width: 100%; text-align: left; background: none; border: 0;  cursor: pointer;
   padding: 6px 8px; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center;
 }
 .stage-btn .ic { grid-row: span 2; color: var(--idle); }
-.stage-btn.active .ic { color: var(--running); filter: drop-shadow(0 0 5px var(--running)); }
+.stage-btn.active .ic { color: var(--running); }
 .stage-btn.done .ic { color: var(--thinking); }
 .stage-btn.failed .ic { color: var(--error); }
 .stage-btn.pending .s { white-space: normal; font-family: inherit; color: var(--ink-3); }
 .stage-btn:hover { background: var(--panel-2); }
 .stage-btn .dot { background: var(--idle); opacity: .55; }
-.stage-btn.active .dot { background: var(--running); box-shadow: 0 0 8px var(--running); opacity: 1; }
+.stage-btn.active .dot { background: var(--running);  opacity: 1; }
 .stage-btn.done .dot { background: var(--thinking); opacity: 1; }
 .stage-btn.failed .dot { background: var(--error); opacity: 1; }
 .stage-btn .n { font-weight: 600; font-size: 14px; }
@@ -376,9 +340,9 @@ button { font: inherit; color: inherit; }
 .list-tools label { display: grid; gap: 3px; font-size: 12px; color: var(--ink-3); }
 .list-tools select {
   font: inherit; font-size: 13.5px; color: var(--ink); background: var(--sky-deep);
-  border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0;
+  border: 1px solid var(--line);  padding: 6px 8px; min-width: 0;
 }
-.chat-list { overflow-y: auto; flex: 1; padding: 2px 10px 16px; }
+.chat-list { overflow: hidden auto; flex: 1; padding: 0 10px 16px; }
 .group { margin-top: 6px; }
 .group-h {
   width: 100%; display: flex; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer;
@@ -390,14 +354,14 @@ button { font: inherit; color: inherit; }
 .group-h .gcount { font-weight: 500; font-variant-numeric: tabular-nums; }
 .chat-ul { list-style: none; margin: 0; padding: 0; }
 .chat {
-  width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; cursor: pointer;
+  width: 100%; text-align: left; background: none; border: 0;  cursor: pointer;
   padding: 8px 10px 8px 12px; display: grid; gap: 3px; position: relative;
 }
 .chat > *, .chat .row > *, .cmeta > * { min-width: 0; }
 .chat .row .name { flex: 1; }
 .chat:hover { background: color-mix(in srgb, var(--panel-2) 70%, transparent); }
 .chat[aria-current='true'] { background: var(--panel-2); }
-.chat[aria-current='true']::before { content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background: var(--focus); }
+.chat[aria-current='true']::before { content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px;  background: var(--focus); }
 .chat .row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .chat .name { font: 500 14.5px/1.25 var(--font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat .when { font-size: 12px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -413,7 +377,7 @@ button { font: inherit; color: inherit; }
 .skills { font-size: 12px; color: var(--ink-3); }
 .turns { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .turn-btn {
-  width: 100%; text-align: left; background: none; border: 0; border-radius: 7px; cursor: pointer;
+  width: 100%; text-align: left; background: none; border: 0;  cursor: pointer;
   padding: 7px 8px; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 1px 8px; align-items: baseline;
 }
 .turn-btn:hover { background: var(--panel-2); }
@@ -436,19 +400,17 @@ button { font: inherit; color: inherit; }
 .agent-row .s.pass { color: var(--thinking); }
 .agent-row .m { font-size: 11.5px; color: var(--ink-3); }
 .flow-head.static { cursor: default; }
-.fcard.hist { max-width: 240px; white-space: normal; text-align: left; }
-.fcard.hist .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
 /* ---------- hover tooltip ---------- */
 .tip {
   max-width: 270px; pointer-events: none !important; z-index: 5;
   background: color-mix(in srgb, var(--panel) 96%, transparent); border: 1px solid var(--line-strong);
-  border-radius: 7px; padding: 6px 9px; display: grid; gap: 2px; font-size: 12px; color: var(--ink-2);
+   padding: 6px 9px; display: grid; gap: 2px; font-size: 12px; color: var(--ink-2);
 }
 .tip b { font: 600 12.5px/1.3 var(--font-code); color: var(--ink); overflow-wrap: anywhere; }
 .tip .err { color: var(--error); }
 
-/* ---------------------------------------------------------------- icons (2D twins of the 3D ones) */
+/* ---------------------------------------------------------------- icons (the map sprites) */
 .ic { display: inline-grid; place-items: center; width: 22px; height: 22px; color: var(--ink-2); flex: none; }
 .ic svg { display: block; }
 .ic.c-read { color: var(--c-read); }
@@ -468,14 +430,14 @@ button { font: inherit; color: inherit; }
 
 /* friendly explanations in the side panel */
 #d-head p.how { font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
-.turn-detail .summary { margin: 4px 0 8px; padding: 7px 10px; border-radius: 8px; background: var(--panel-2); font-size: 13px; color: var(--ink); line-height: 1.4; }
+.turn-detail .summary { margin: 4px 0 8px; padding: 7px 10px;  background: var(--panel-2); font-size: 13px; color: var(--ink); line-height: 1.4; }
 
 /* step list: icon + what happened + kind · time */
 .steps { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
-.steps li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 5px 2px; border-radius: 6px; }
+.steps li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 5px 2px;  }
 .steps li:hover { background: var(--panel-2); }
 .steps li.error { background: color-mix(in srgb, var(--error) 9%, transparent); }
-.steps li.running .ic { filter: drop-shadow(0 0 5px var(--running)); }
+.steps li.running .ic { }
 .steps .t { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
 .steps .m { font-size: 11.5px; color: var(--ink-3); }
 .steps .err { color: var(--error); font-size: 12px; overflow-wrap: anywhere; }
@@ -498,20 +460,122 @@ button { font: inherit; color: inherit; }
 .chip.st.thinking b { color: var(--thinking); }
 .chip.st.idle b { color: var(--ink-3); }
 
+/* ---------------------------------------------------------------- 8-bit skin */
+:root { --box: #0c0814; --rim: #fcf8ec; }
+:root, :root[data-theme='dark'] {
+  --sky: #171026; --sky-deep: #0c0814; --panel: #171026; --panel-2: #2c2050;
+  --line: #40346c; --line-strong: #7c6cb4;
+  --ink: #fcf8ec; --ink-2: #cfc4e8; --ink-3: #a394c8;
+  --running: #f8cc3c; --thinking: #6cdc78; --waiting: #f484b4; --error: #ff7468; --idle: #7c70a0; --focus: #f8cc3c;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --box: #fcf4d8; --rim: #4c2c18; --sky: #f4e4b4; --sky-deep: #fffaea; --panel: #f4e4b4; --panel-2: #fffaea;
+    --line: #d4b878; --line-strong: #94683c; --ink: #2c1a10; --ink-2: #543820; --ink-3: #74542f;
+    --running: #a85c00; --thinking: #1c7434; --waiting: #a83070; --error: #b82820; --idle: #94805c; --focus: #a85c00;
+  }
+}
+:root[data-theme='light'] {
+  --box: #fcf4d8; --rim: #4c2c18; --sky: #f4e4b4; --sky-deep: #fffaea; --panel: #f4e4b4; --panel-2: #fffaea;
+  --line: #d4b878; --line-strong: #94683c; --ink: #2c1a10; --ink-2: #543820; --ink-3: #74542f;
+  --running: #a85c00; --thinking: #1c7434; --waiting: #a83070; --error: #b82820; --idle: #94805c; --focus: #a85c00;
+}
+.projects { border-right: 4px solid var(--rim); }
+.brand { font-size: 15px; line-height: 1.5; }
+.title, .drawer, .dialogue, .tip, .legend, .placeholder p {
+  background: var(--box); color: var(--ink);
+  border: 3px solid var(--rim); box-shadow: 0 0 0 3px var(--box);
+}
+.placeholder p { padding: 20px 24px; }
+.title { padding: 10px 14px; max-width: min(56%, calc(100% - 420px)); }
+.title h2 { font-size: 14px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip { background: none; border-width: 2px; }
+.chips { margin-top: 6px; }
+.views, .recenter, .empty button { border: 3px solid var(--rim); background: var(--box); }
+.views button[aria-pressed='true'] { background: var(--running); color: var(--box); }
+.drawer h3 { font-size: 12px; line-height: 1.6; }
+.flow-head .n { font-size: 11px; line-height: 1.5; }
+.flow, .filter, .list-tools select { border-width: 2px; }
+.timeline li::before, .dot, .legend i { image-rendering: pixelated; }
+.legend { padding: 7px 10px; max-width: calc(100% - 408px); }
+.ic { width: 24px; height: 24px; }
+.legend .ic, .legend .ic svg { width: 18px; height: 18px; }
+.stage-btn { grid-template-columns: 24px minmax(0, 1fr) auto; }
+.stage-btn.pending .ic { filter: grayscale(1) opacity(0.6); }
+.steps li, .agent-row { grid-template-columns: 24px minmax(0, 1fr); }
+
+/* map */
+.scene-host { overflow: hidden; background: var(--sky-deep); }
+.pixels { display: block; image-rendering: pixelated; touch-action: none; cursor: grab; }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.fcard {
+  position: absolute; left: 0; top: 0; width: max-content; max-width: 176px; padding: 4px 8px 5px;
+  background: var(--box); color: var(--ink); border: 2px solid var(--idle); text-align: center; font: 13px/1.25 var(--font-ui);
+}
+.fcard > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fcard .n { font-weight: 600; }
+.fcard .s { color: var(--ink-2); font-size: 12.5px; }
+.fcard .m { color: var(--ink-3); font-size: 12px; }
+.fcard.active { border-color: var(--running); }
+.fcard.active.waiting, .fcard.waiting { border-color: var(--waiting); }
+.fcard.done { border-color: var(--thinking); }
+.fcard.failed, .fcard.active.error { border-color: var(--error); }
+.fcard.rework:not(.failed) { border-color: var(--waiting); }
+.fcard.sel { box-shadow: 0 0 0 3px var(--rim); }
+.dialogue {
+  position: absolute; left: 24px; right: 24px; bottom: calc(var(--legend-h, 66px) + 32px); min-height: 62px; padding: 9px 14px;
+  display: grid; gap: 2px; pointer-events: none;
+}
+.dialogue > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dialogue .n { font: 11px/1.5 var(--font-head); color: var(--focus); }
+.dialogue .t { font-size: 16px; }
+.dialogue .m { font-size: 13px; color: var(--ink-3); }
+@media (max-width: 900px) { .dialogue { display: none; } .title { max-width: calc(100% - 32px); } .top-actions { top: auto; bottom: calc(40% + 26px); right: 16px; } }
+/* one line between chats, and between the stages of a pipeline */
+.chat-ul li + li { border-top: 2px solid var(--line-strong); }
+.group { border-bottom: 2px solid var(--line-strong); }
+.chat { padding-top: 11px; padding-bottom: 12px; }
+.stages { gap: 0; }
+.stages li + li { border-top: 2px solid var(--line); }
+.stage-btn { padding: 9px 8px; }
+.stage-btn.active { background: color-mix(in srgb, var(--running) 18%, transparent); }
+
+/* what waits for the user is pink everywhere: list, map, dialogue and stages */
+:root { --you: #ff5ca8; --you-ink: #1b0814; }
+.chat.waiting, .chat.blocked { border-left: 6px solid var(--you); background: color-mix(in srgb, var(--you) 16%, transparent); }
+.chat.waiting .cstat, .chat.blocked .cstat, .your-step.now .m { background: var(--you); color: var(--you-ink); padding: 0 6px; text-transform: uppercase; }
+.chat.waiting .cstat .dot, .chat.blocked .cstat .dot { background: var(--you-ink); }
+.your-step { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px; font-size: 14px; }
+.your-step .m { font-size: 12px; color: var(--ink-3); }
+.your-step.pending { color: var(--ink-3); }
+.your-step.pending .ic { filter: grayscale(1) opacity(0.6); }
+.your-step.done .m { color: var(--thinking); }
+.your-step.now { background: color-mix(in srgb, var(--you) 20%, transparent); }
+.fcard.pending { color: var(--ink-3); border-style: dashed; }
+.fcard.now { background: var(--running); border: 3px solid var(--box); color: var(--box); box-shadow: 0 0 0 3px var(--running); z-index: 2; }
+.fcard.now.you { background: var(--you); box-shadow: 0 0 0 3px var(--you); color: var(--you-ink); border-color: var(--you-ink); }
+.fcard.now.end { background: var(--box); color: var(--ink); border-color: var(--thinking); box-shadow: none; }
+.fcard.now .s, .fcard.now .m { color: inherit; }
+.fcard .tag { font: 8px/2 var(--font-head); padding-top: 2px; font-size-adjust: none; text-transform: uppercase; }
+.dialogue.busy { border-color: var(--running); }
+.dialogue.you { border-color: var(--you); box-shadow: 0 0 0 3px var(--box), 0 0 0 7px var(--you); }
+.dialogue.you .n { background: var(--you); color: var(--you-ink); padding: 3px 8px; justify-self: start; }
+.dialogue.you:not(.soft) .n { animation: call 1s steps(2, jump-none) infinite; }
+@keyframes call { to { background: var(--rim); color: var(--box); } }
+@media (prefers-reduced-motion: reduce) { .dialogue .n { animation: none !important; } }
+
+/* VT323 is small and narrow for its size: match the letter height the sizes above were chosen for */
+* { font-size-adjust: 0.48; font-synthesis: none; }
+.brand, .title h2, .drawer h3, .flow-head .n, .dialogue .n { font-size-adjust: none; }
+.cstat { flex: none; }
+.chat .name, .stage-btn .n, .agent-row .n, .turn-btn .tn { color: var(--ink); }
+
 </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
 </head>
 <body>
   <aside class="projects" aria-label="Chats">
     <header>
-      <h1 class="brand">Agent Fleet<small>Seus chats do Claude Code em 3D</small></h1>
+      <h1 class="brand">Agent Fleet<small>Seus chats do Claude Code em pixel art</small></h1>
       <input class="filter" id="filter" type="search" placeholder="Buscar chats" aria-label="Buscar chats" />
       <div class="list-tools">
         <label>Agrupar
@@ -556,11 +620,11 @@ button { font: inherit; color: inherit; }
         <button type="button" data-view="history" aria-pressed="true">Histórico</button>
         <button type="button" data-view="pipeline" aria-pressed="false">Pipeline</button>
       </div>
-      <button type="button" class="recenter" id="recenter" hidden>Recentrar câmera</button>
+      <button type="button" class="recenter" id="recenter" hidden>Ir para onde está</button>
     </div>
 
     <div class="overlay placeholder" id="placeholder">
-      <p>Escolha um chat na coluna da esquerda para ver o histórico dele em 3D.</p>
+      <p>Escolha um chat na coluna da esquerda para abrir o mapa do histórico dele.</p>
     </div>
 
     <section class="overlay drawer" id="drawer" aria-label="Detalhes do chat" hidden>
@@ -573,10 +637,6 @@ button { font: inherit; color: inherit; }
   </main>
 
   <script type="module">
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 const { clip, category, KIND_PT, agentLabel, summarize, skillOf } = (() => {
 // Isomorphic helpers that turn a tool call into a short, readable step in Portuguese
 // (used by the hooks, the history reader and the dashboard).
@@ -588,7 +648,7 @@ const clip = (s, n = 70) => {
 const base = (p) => String(p || '').split(/[/\\]/).pop();
 const skillDir = (p) => (String(p || '').match(/([^/\\]+)[/\\]SKILL\.md$/) || [])[1] || null;
 
-/** What kind of action a tool call is. Drives the 3D icon, the color and the label. */
+/** What kind of action a tool call is. Drives the item on the map, the color and the label. */
 function category(tool = '', input = {}) {
   input = input || {};
   if (tool === 'Skill' || (tool === 'Read' && skillDir(input.file_path))) return 'skill';
@@ -691,7 +751,7 @@ function skillOf(tool, input = {}) {
 
 return { clip, category, KIND_PT, agentLabel, summarize, skillOf };
 })();
-const { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, supportLabel, verdictOf, baseMoved, createState, apply, effectiveStatus, listProjects, projectDetail, startDemo } = (() => {
+const { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, supportLabel, verdictOf, baseMoved, createState, apply, effectiveStatus, userTurn, listProjects, projectDetail, startDemo } = (() => {
 // Isomorphic state reducer for agent telemetry events (runs in Node and in the browser).
 const ACTIVE_WINDOW_MS = 60 * 60 * 1000; // project stays listed for 1h after last activity
 const STALE_MS = 15 * 60 * 1000; // agent with no events for 15 min shows as stale
@@ -826,7 +886,7 @@ function apply(state, ev) {
       break;
     }
     case 'PreToolUse':
-      a.status = 'running';
+      a.status = ['AskUserQuestion', 'ExitPlanMode'].includes(ev.tool) ? 'waiting' : 'running'; // these two only end with the user's answer
       a.step = ev.step || ev.tool;
       a.tool = ev.tool;
       a.tools++;
@@ -991,6 +1051,20 @@ function flowsOf(pr, now) {
     .sort((x, y) => (y.run ? 1 : 0) - (x.run ? 1 : 0) || x.started - y.started);
 }
 
+/**
+ * What the user has to do now, or null when the work goes on without them.
+ * run: summary from projectDetail (may be null); status: the session's; busy: Claude is working right now.
+ */
+function userTurn({ run = null, status = null, step = '', busy = false }) {
+  const asking = run?.stages.find((s) => s.status === 'active' && s.agentStatus === 'waiting');
+  if (status === 'waiting' || asking) return { kind: 'answer', title: 'Responda ao Claude', text: asking?.step || step || 'Ele parou e está esperando a sua resposta no chat.' };
+  if (busy || !run || run.status === 'running') return null;
+  if (run.status === 'complete') return { kind: 'merge', title: 'Revise e faça o merge', text: 'O PR está aberto. O merge é sempre seu; se já fez, não falta nada.' };
+  if (run.status === 'blocked') return { kind: 'decide', title: 'Decida o que fazer', text: `${run.stages[2].by || 'QA'} reprovou e o trabalho parou. Peça a correção ou mude o plano no chat.` };
+  if (run.current === 'build' && run.stages[0].status === 'done') return { kind: 'approve', title: 'Aprove o plano', text: 'O plano está pronto e o código só começa com o seu ok. Responda no chat.' };
+  return { kind: 'resume', title: 'Peça para continuar', text: 'O pipeline parou no meio. Escreva no chat para ele seguir.' };
+}
+
 function listProjects(state, now = Date.now(), { includeInactive = false } = {}) {
   const out = [];
   for (const pr of state.projects.values()) {
@@ -1136,6 +1210,13 @@ function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
     emit({ t, e: 'SubagentStop', sid: s.sid, proj: s.proj, aid: st.aid, at: st.at, msg, verdict });
     emit({ t, e: 'PostToolUse', sid: s.sid, proj: s.proj, tool: 'Agent', tuid: st.tuid });
     s.stage = null;
+    // the plan always stops for the user's approval; one session waits long enough to be seen
+    if (st.key === 'plan' && (!fast || s.proj.id === 'demo-mobile')) {
+      emit({ t, e: 'Stop', sid: s.sid, proj: s.proj });
+      s.phase = 'approval';
+      s.idleUntil = t + (fast ? 120000 : 9000) / speed;
+      return;
+    }
     if (st.key === 'test' && verdict === 'fail') {
       s.reworkPending = true;
       return startStage(s, 'build', t);
@@ -1153,6 +1234,11 @@ function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
     if (s.phase === 'idle') {
       if (t > s.idleUntil) startTask(s, t);
       return;
+    }
+    if (s.phase === 'approval') {
+      if (t < s.idleUntil) return;
+      emit({ t, e: 'UserPromptSubmit', sid: s.sid, proj: s.proj, step: 'Prompt: aprovado' });
+      return startStage(s, 'build', t);
     }
     const st = s.stage;
     const base = { t, sid: s.sid, proj: s.proj, aid: st.aid, at: st.at };
@@ -1175,11 +1261,11 @@ function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
   return () => clearInterval(id);
 }
 
-return { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, supportLabel, verdictOf, baseMoved, createState, apply, effectiveStatus, listProjects, projectDetail, startDemo };
+return { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, supportLabel, verdictOf, baseMoved, createState, apply, effectiveStatus, userTurn, listProjects, projectDetail, startDemo };
 })();
 const { MAX_TOOLS_PER_HISTORY, stepCategory, hashId, promptText, parseTranscript, outcomeOf, toEvents, pipelineOf, historyFromLive, dateGroup, filterChats, CHAT_STATUS, chatStatus, groupChats } = (() => {
 // Isomorphic reader for Claude Code session transcripts (~/.claude/projects/<proj>/<session>.jsonl).
-// Turns a transcript into: meta (for the chat list), turns (for the 3D history) and hook-shaped
+// Turns a transcript into: meta (for the chat list), turns (for the history map) and hook-shaped
 // events (fed to the fleet reducer to rebuild the pipeline view of sessions that never ran our hooks).
 
 
@@ -1407,13 +1493,16 @@ function outcomeOf(turns) {
   const lastErrors = last ? last.tools.filter((x) => x.err).length + last.agents.filter((a) => a.err).length : 0;
   const staged = turns.flatMap((x) => x.agents).filter((a) => a.stage);
   let pipelineStatus = null;
+  let needsApproval = false;
+  const stageNow = staged.length ? staged[staged.length - 1].stage : null;
   if (staged.length) {
     const end = staged[staged.length - 1];
     if (end.stage === 'ship' && !end.err && !baseMoved(end.result)) pipelineStatus = 'complete';
     else if (end.stage === 'test' && end.verdict === 'fail') pipelineStatus = 'blocked';
     else pipelineStatus = 'partial';
+    needsApproval = end.stage === 'plan' && !!end.end && !end.err;
   }
-  return { pipelineStatus, lastErrors };
+  return { pipelineStatus, needsApproval, stageNow, lastErrors };
 }
 
 /** Rebuilds the hook event stream so the fleet reducer can show the pipeline of any session. */
@@ -1566,7 +1655,7 @@ function filterChats(chats, { q = '', show = 'all' } = {}) {
 
 // Status groups, in the order they are listed (what needs you first).
 const CHAT_STATUS = [
-  { key: 'waiting', label: 'Esperando sua resposta', hint: 'O Claude parou e está aguardando você' },
+  { key: 'waiting', label: 'Esperando sua resposta', hint: 'O Claude parou: responda ou aprove o plano' },
   { key: 'working', label: 'Trabalhando agora', hint: 'O Claude está executando neste momento' },
   { key: 'blocked', label: 'Barrado nos testes', hint: 'O QA reprovou e a entrega não foi para o Git' },
   { key: 'error', label: 'Terminou com erro', hint: 'O último pedido teve alguma ação que falhou' },
@@ -1579,6 +1668,8 @@ const STATUS_ORDER = Object.fromEntries(CHAT_STATUS.map((x, i) => [x.key, i]));
 function chatStatus(c) {
   if (c.live && c.status === 'waiting') return 'waiting';
   if (c.live) return 'working';
+  // a plan waiting for approval; after a week it was most likely dropped
+  if (c.needsApproval && Date.now() - (c.updated || 0) < 7 * 86400000) return 'waiting';
   if (c.pipelineStatus === 'blocked') return 'blocked';
   if (c.lastErrors > 0 || c.status === 'error') return 'error';
   if (c.pipelineStatus === 'complete') return 'shipped';
@@ -1762,312 +1853,851 @@ function demoTranscripts(now = Date.now(), seed = 7) {
 
 return { demoTranscripts };
 })();
-const { iconGeometry, ICON_KEYS, iconMaterial, iconFor } = (() => {
-// Small 3D icons built from primitives, one merged geometry each, with a vertex-color "shade"
-// so a single tint (instance or material color) gives a darker body and a lighter accent.
-// All icons are about 0.5 units tall, centered on the origin and facing +z (toward the camera).
-
-
-
-const BODY = 0.55;
-const MID = 0.8;
-const ACCENT = 1.25;
-
-function part(geo, shade, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 } = {}) {
-  let g = geo.index ? geo.toNonIndexed() : geo;
-  if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((g.attributes.position.count) * 2), 2));
-  for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
-  const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(s, s, s));
-  g.applyMatrix4(m);
-  const n = g.attributes.position.count;
-  const c = new Float32Array(n * 3).fill(shade);
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  return g;
-}
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-const cyl = (r1, r2, h, seg = 16) => new THREE.CylinderGeometry(r1, r2, h, seg);
-const sph = (r, a = 16, b = 12) => new THREE.SphereGeometry(r, a, b);
-const tor = (r, t, a = 10, b = 32, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, a, b, arc);
-const FRONT = Math.PI / 2; // rotate cylinders so their axis points at the camera
-
-function roundedRect(w, h, r) {
-  const s = new THREE.Shape();
-  const x = -w / 2;
-  const y = -h / 2;
-  s.moveTo(x + r, y);
-  s.lineTo(x + w - r, y);
-  s.quadraticCurveTo(x + w, y, x + w, y + r);
-  s.lineTo(x + w, y + h - r);
-  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  s.lineTo(x + r, y + h);
-  s.quadraticCurveTo(x, y + h, x, y + h - r);
-  s.lineTo(x, y + r);
-  s.quadraticCurveTo(x, y, x + r, y);
-  return s;
-}
-const extrude = (shape, depth) => {
-  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 8 });
-  g.translate(0, 0, -depth / 2);
-  return g;
+const { COLORS, PEOPLE, SPRITES, spriteRows, iconFor, lookOf, icon2d, makeCanvas, sprite, place, gate, BIOMES, grassTile, dirtTile } = (() => {
+// Every drawing of the dashboard, as original pixel art written in text: one character per
+// pixel, looked up in COLORS. Sprites are shared by the map (canvas) and the panel (SVG).
+const COLORS = {
+  k: '#1b1424', w: '#fcf8ec', s: '#f2bd94', S: '#b9704a', b: '#4468e0', B: '#22307c', r: '#e04038', R: '#8c1c28',
+  g: '#46a84c', G: '#1f6a3a', l: '#a0e070', y: '#f8cc3c', Y: '#b87c14', o: '#ec7c2c', O: '#a04410', n: '#9c6030', N: '#5c3418',
+  p: '#9c64dc', P: '#54308c', c: '#64d0ec', C: '#2478ac', a: '#b0b8c8', A: '#5c6480', m: '#f484b4', e: '#f4e0a8', E: '#c49c54',
 };
-// a check mark made of two bars
-const check = (sz, z, shade = ACCENT, ox = 0, oy = 0) => [
-  part(box(sz * 0.45, sz * 0.14, 0.04), shade, { x: ox - sz * 0.2, y: oy - sz * 0.05, z, rz: -Math.PI / 4 }),
-  part(box(sz * 0.85, sz * 0.14, 0.04), shade, { x: ox + sz * 0.12, y: oy + sz * 0.08, z, rz: Math.PI / 4 }),
-];
+const mirror = (rows) => rows.map((r) => r + [...r].reverse().join(''));
+const blank = (n) => Array(n).fill('........');
 
-const BUILD = {
-  // Leitura: uma folha com linhas de texto
-  read: () => [
-    part(box(0.34, 0.44, 0.05), BODY),
-    part(box(0.12, 0.12, 0.052), MID, { x: 0.11, y: 0.16, z: 0.002, rz: Math.PI / 4 }),
-    ...[0.1, 0.02, -0.06, -0.14].map((y, i) => part(box(i === 0 ? 0.14 : 0.22, 0.03, 0.02), ACCENT, { x: i === 0 ? -0.04 : 0, y, z: 0.035 })),
-  ],
-  // Busca: lupa
-  search: () => [
-    part(tor(0.13, 0.04), ACCENT, { x: -0.04, y: 0.06 }),
-    part(cyl(0.11, 0.11, 0.02, 24), BODY, { x: -0.04, y: 0.06, rx: FRONT }),
-    part(cyl(0.035, 0.035, 0.2), MID, { x: 0.1, y: -0.12, rz: Math.PI / 4 }),
-  ],
-  // Edição: lápis inclinado
-  edit: () => {
-    const p = { rz: -0.75 };
-    const g = [part(cyl(0.06, 0.06, 0.34, 6), MID), part(cyl(0.0, 0.06, 0.12, 6), ACCENT, { y: -0.23 }), part(cyl(0.062, 0.062, 0.06, 6), BODY, { y: 0.2 })];
-    const m = new THREE.Matrix4().makeRotationZ(p.rz);
-    for (const x of g) x.applyMatrix4(m);
-    return g;
-  },
-  // Arquivo novo: folha com um "+"
-  write: () => [
-    part(box(0.32, 0.42, 0.05), BODY, { x: -0.03, y: 0.02 }),
-    ...[0.09, 0.01, -0.07].map((y) => part(box(0.2, 0.03, 0.02), MID, { x: -0.03, y, z: 0.035 })),
-    part(cyl(0.11, 0.11, 0.04, 24), ACCENT, { x: 0.12, y: -0.15, z: 0.04, rx: FRONT }),
-    part(box(0.12, 0.035, 0.03), BODY, { x: 0.12, y: -0.15, z: 0.07 }),
-    part(box(0.035, 0.12, 0.03), BODY, { x: 0.12, y: -0.15, z: 0.07 }),
-  ],
-  // Comando: tela de terminal com ">_"
-  exec: () => [
-    part(extrude(roundedRect(0.48, 0.36, 0.05), 0.07), BODY),
-    part(box(0.48, 0.06, 0.075), MID, { y: 0.15 }),
-    part(box(0.12, 0.035, 0.03), ACCENT, { x: -0.11, y: 0.0, z: 0.045, rz: -0.6 }),
-    part(box(0.12, 0.035, 0.03), ACCENT, { x: -0.11, y: -0.07, z: 0.045, rz: 0.6 }),
-    part(box(0.12, 0.035, 0.03), ACCENT, { x: 0.05, y: -0.1, z: 0.045 }),
-  ],
-  // Web: globo com meridianos
-  web: () => [
-    part(sph(0.17, 20, 14), BODY),
-    part(tor(0.18, 0.016, 6, 40), ACCENT, { rx: Math.PI / 2 }),
-    part(tor(0.18, 0.016, 6, 40), ACCENT),
-    part(tor(0.18, 0.016, 6, 40), ACCENT, { ry: Math.PI / 2 }),
-  ],
-  // Skill: livro aberto
-  skill: () => [
-    part(box(0.22, 0.32, 0.03), BODY, { x: -0.1, ry: 0.35 }),
-    part(box(0.22, 0.32, 0.03), BODY, { x: 0.1, ry: -0.35 }),
-    part(box(0.19, 0.29, 0.02), ACCENT, { x: -0.095, z: 0.03, ry: 0.35 }),
-    part(box(0.19, 0.29, 0.02), ACCENT, { x: 0.095, z: 0.03, ry: -0.35 }),
-    part(cyl(0.02, 0.02, 0.32, 8), MID, { z: -0.03 }),
-  ],
-  // Tarefas: prancheta com check
-  task: () => [
-    part(box(0.34, 0.44, 0.04), BODY),
-    part(box(0.16, 0.06, 0.06), MID, { y: 0.22 }),
-    ...check(0.16, 0.035, ACCENT, -0.08, 0.06),
-    part(box(0.12, 0.03, 0.02), MID, { x: 0.08, y: 0.06, z: 0.03 }),
-    part(box(0.24, 0.03, 0.02), MID, { y: -0.08, z: 0.03 }),
-  ],
-  // Conector: tomada
-  mcp: () => [
-    part(extrude(roundedRect(0.24, 0.22, 0.05), 0.18), MID),
-    part(cyl(0.025, 0.025, 0.12), ACCENT, { x: -0.06, y: 0.16 }),
-    part(cyl(0.025, 0.025, 0.12), ACCENT, { x: 0.06, y: 0.16 }),
-    part(cyl(0.04, 0.04, 0.16), BODY, { y: -0.18 }),
-  ],
-  other: () => [part(new THREE.OctahedronGeometry(0.18, 0), MID)],
-  // Seu pedido: balão de conversa com reticências
-  prompt: () => {
-    const s = roundedRect(0.6, 0.4, 0.12);
-    const tail = new THREE.Shape();
-    tail.moveTo(-0.16, -0.18);
-    tail.lineTo(-0.24, -0.33);
-    tail.lineTo(-0.04, -0.18);
-    return [part(extrude(s, 0.08), MID), part(extrude(tail, 0.08), MID), ...[-0.15, 0, 0.15].map((x) => part(sph(0.04), ACCENT, { x, z: 0.05 }))];
-  },
-  // Agente ajudante: robô
-  agent: () => [
-    part(extrude(roundedRect(0.42, 0.32, 0.08), 0.3), MID),
-    part(sph(0.05), ACCENT, { x: -0.09, y: 0.02, z: 0.16 }),
-    part(sph(0.05), ACCENT, { x: 0.09, y: 0.02, z: 0.16 }),
-    part(box(0.14, 0.025, 0.02), BODY, { y: -0.08, z: 0.155 }),
-    part(cyl(0.015, 0.015, 0.12), BODY, { y: 0.22 }),
-    part(sph(0.04), ACCENT, { y: 0.29 }),
-    part(cyl(0.04, 0.04, 0.04, 12), BODY, { x: -0.23, rz: Math.PI / 2 }),
-    part(cyl(0.04, 0.04, 0.04, 12), BODY, { x: 0.23, rz: Math.PI / 2 }),
-  ],
-  // Tech Lead: prancheta com o plano
-  plan: () => [
-    part(extrude(roundedRect(0.4, 0.52, 0.04), 0.05), BODY),
-    part(extrude(roundedRect(0.18, 0.08, 0.02), 0.07), MID, { y: 0.26 }),
-    ...[0.12, 0.0, -0.12].flatMap((y) => [...check(0.1, 0.04, ACCENT, -0.11, y), part(box(0.18, 0.03, 0.02), MID, { x: 0.06, y, z: 0.035 })]),
-  ],
-  // Engenheiro: engrenagem
-  build: () => {
-    const g = [part(cyl(0.2, 0.2, 0.1, 28), MID, { rx: FRONT }), part(cyl(0.08, 0.08, 0.13, 20), BODY, { rx: FRONT })];
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      g.push(part(box(0.09, 0.09, 0.1), MID, { x: Math.cos(a) * 0.23, y: Math.sin(a) * 0.23, rz: a }));
-    }
-    g.push(part(tor(0.14, 0.015, 6, 32), ACCENT, { z: 0.055 }));
-    return g;
-  },
-  // QA: escudo com check
-  test: () => {
-    const s = new THREE.Shape();
-    s.moveTo(0, 0.26);
-    s.quadraticCurveTo(0.14, 0.2, 0.22, 0.2);
-    s.lineTo(0.22, 0.0);
-    s.quadraticCurveTo(0.2, -0.18, 0, -0.28);
-    s.quadraticCurveTo(-0.2, -0.18, -0.22, 0.0);
-    s.lineTo(-0.22, 0.2);
-    s.quadraticCurveTo(-0.14, 0.2, 0, 0.26);
-    return [part(extrude(s, 0.08), MID), ...check(0.26, 0.05, ACCENT, 0, -0.01)];
-  },
-  // DevOps: foguete
-  ship: () => {
-    const prof = [
-      [0.0, -0.2],
-      [0.1, -0.18],
-      [0.12, -0.05],
-      [0.11, 0.08],
-      [0.07, 0.18],
-      [0.0, 0.26],
-    ].map(([x, y]) => new THREE.Vector2(x, y));
-    const g = [part(new THREE.LatheGeometry(prof, 20), MID), part(sph(0.045), ACCENT, { y: 0.06, z: 0.1 })];
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
-      g.push(part(box(0.02, 0.13, 0.1), BODY, { x: Math.cos(a) * 0.12, y: -0.15, z: Math.sin(a) * 0.12, ry: -a }));
-    }
-    g.push(part(cyl(0.05, 0.0, 0.1, 10), ACCENT, { y: -0.26, rz: Math.PI }));
-    return g;
-  },
-  // Git: ramificação com três commits
-  git: () => {
-    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, -0.04, 0), new THREE.Vector3(0.16, 0.0, 0), new THREE.Vector3(0.16, 0.16, 0));
-    return [
-      part(cyl(0.025, 0.025, 0.44, 10), BODY),
-      part(new THREE.TubeGeometry(curve, 12, 0.025, 8, false), BODY),
-      part(sph(0.06), ACCENT, { y: -0.22 }),
-      part(sph(0.06), ACCENT, { y: 0.22 }),
-      part(sph(0.06), ACCENT, { x: 0.16, y: 0.16 }),
-    ];
-  },
+// ------------------------------------------------------------------ people (left half; 1/2 clothes, 3/4 hat or hair, 5 boots)
+const BODY = ['...kk111', '..k11111', '..ks1111', '..ks2222', '...k1111', '...k55k.', '...kkkk.'];
+const ROBE = ['..kk1www', '..k111ww', '.ks1111w', '.ks11111', '..k11111', '..k22222', '..kkkkkk'];
+const FACE = ['...k3sss', '...k3sks', '...kssss', '....kssS'];
+const HEAD = {
+  hair: ['........', '.....kkk', '....k333', '...k3333', '...k3333', ...FACE],
+  mage: ['.......k', '......k3', '.....k33', '....k333', '..kk4444', '.k333333', '...kssks', '...kssww', '...kwwww'],
+  smith: ['........', '........', '....kkkk', '...k3333', '..k33333', '..k44444', '...kssks', '...kssss', '...knnnn'],
+  knight: ['.......4', '......k4', '....kkkk', '...k3333', '...k3333', '...k3333', '...kkkck', '...k3333', '....k333'],
+  captain: ['........', '....kkkk', '...kwwww', '..kwwwwy', '..k33333', '...kkkkk', '...kssks', '...kssss', '....kssS'],
+  hood: ['........', '.....kkk', '....k333', '...k3333', '..k33333', '..k33sss', '..k33sks', '...k3sss', '....k333'],
+};
+const LOOK = {
+  hero: ['hair', BODY, { 1: 'b', 2: 'r', 3: 'o', 4: 'O', 5: 'N' }],
+  agent: ['hair', BODY, { 1: 'c', 2: 'C', 3: 'n', 4: 'N', 5: 'N' }],
+  plan: ['mage', ROBE, { 1: 'p', 2: 'P', 3: 'p', 4: 'y', 5: 'N' }],
+  build: ['smith', BODY, { 1: 'o', 2: 'N', 3: 'y', 4: 'Y', 5: 'N' }],
+  test: ['knight', BODY, { 1: 'a', 2: 'b', 3: 'a', 4: 'r', 5: 'A' }],
+  ship: ['captain', BODY, { 1: 'B', 2: 'y', 3: 'B', 4: 'B', 5: 'N' }],
+  scout: ['hood', BODY, { 1: 'E', 2: 'N', 3: 'n', 4: 'N', 5: 'N' }],
+  security: ['knight', BODY, { 1: 'R', 2: 'y', 3: 'y', 4: 'r', 5: 'A' }],
+  review: ['mage', ROBE, { 1: 'w', 2: 'a', 3: 'C', 4: 'w', 5: 'N' }],
+  sync: ['hood', BODY, { 1: 'g', 2: 'G', 3: 'C', 4: 'C', 5: 'N' }],
+};
+const dress = (rows, look) => rows.map((r) => r.replace(/[1-5]/g, (d) => look[d]));
+const PEOPLE = Object.keys(LOOK);
+/** 16x16 person. frame 0 = standing, 1 and 2 = steps. */
+function person(name, frame = 0) {
+  const [head, body, look] = LOOK[name];
+  const rows = dress(mirror([...HEAD[head], ...body]), look);
+  if (!frame) return rows;
+  // lift one foot, then the other
+  const cut = (r, left) => (left ? '........' + r.slice(8) : r.slice(0, 8) + '........');
+  rows[15] = cut(rows[15], frame === 1);
+  if (body === BODY) rows[14] = frame === 1 ? '...kkkk.' + rows[14].slice(8) : rows[14].slice(0, 8) + '.kkkk...';
+  return rows;
+}
+
+// ------------------------------------------------------------------ items (12x12): one per kind of action
+const ITEMS = {
+  prompt: ['.kkkkkkkkkk.', 'knnnnnnnnnnk', 'kneeeeeeeenk', 'kneNNNNNeenk', 'kneeeeeeeenk', 'kneNNNNeeenk', 'kneeeeeeeenk', 'knnnnnnnnnnk', '.kkkkNNkkkk.', '....kNNk....', '....kNNk....', '....kkkk....'],
+  read: ['..kkkkkkkk..', '.kbbbbbbbbk.', '.kbyyyyyybk.', '.kbbbbbbbbk.', '.kbyyyyybbk.', '.kbbbbbbbbk.', '.kbbbbbbbbk.', '.kbbbbbbbbk.', '.kkkkkkkkkk.', '.kwwwwwwwwk.', '.kBBBBBBBBk.', '..kkkkkkkk..'],
+  search: ['...kkkk.....', '..kaaaak....', '.kaccccak...', 'kacwcccak...', 'kacccccak...', 'kacccccak...', '.kaccccak...', '..kaaaakk...', '...kkkknnk..', '........knnk', '.........kNk', '..........k.'],
+  edit: ['.........kkk', '.......kkwwk', '......kwwwwk', '.....kwwwak.', '....kwwwak..', '...kwwwak...', '...kwwak....', '..kwakk.....', '..kyk.......', '.kyk........', '.kk.........', 'k...........'],
+  write: ['.kkkkkkkkkk.', 'keEeeeeeeEek', '.kkkkkkkkkk.', '..keeeeeek..', '..keNNNNek..', '..keeeeeek..', '..keNNNeek..', '..keeeeeek..', '.kkkkkkkkkk.', 'keEeeeeeeEek', '.kkkkkkkkkk.', '............'],
+  exec: ['.........kwk', '........kwwk', '.......kwak.', '......kwak..', '.....kwak...', '.kk.kwak....', '.kykwak.....', '..kyak......', '..knyyk.....', '.knkkyk.....', 'knk..kk.....', '.k..........'],
+  web: ['...kkkkkk...', '..kccccggk..', '.kcwccggggk.', 'kcwccccggcck', 'kccggccccCCk', 'kcgggggccCCk', 'kccgggcccCCk', '.kccgccgCCk.', '..kccCCCCk..', '...kkkkkk...', '..kyyyyyyk..', '..kkkkkkkk..'],
+  skill: ['.....kk.....', '....kwpk....', '...kwppPk...', '..kwpppPPk..', '.kwppppPPPk.', '.kppppppPPk.', '.kppppppPPk.', '..kppppPPk..', '...kpppPk...', '....kpPk....', '.....kk.....', '............'],
+  task: ['....kkkk....', '.kkkkyykkkk.', '.kwwwwwwwwk.', '.kwgwNNNNwk.', '.kwwwwwwwwk.', '.kwgwNNNNwk.', '.kwwwwwwwwk.', '.kwrwNNNwwk.', '.kwwwwwwwwk.', '.kaaaaaaaak.', '.kkkkkkkkkk.', '............'],
+  mcp: ['..kkkk......', '.kyyyyk.....', 'kyykkyyk....', 'kyk..kyk....', 'kyykkyyk....', '.kyyyyk.....', '..kyyk......', '..kyyk......', '..kyyykk....', '..kyyYYk....', '..kyykk.....', '..kkkk......'],
+  other: ['....kkkk....', '..kkyyyykk..', '.kyywwyyYYk.', '.kywyyyyyYk.', 'kyywyyyyyYYk', 'kyywyyyyyYYk', 'kyyyyyyyyYYk', 'kyyyyyyyyYYk', '.kyyyyyyYYk.', '.kyyyyyYYYk.', '..kkYYYYkk..', '....kkkk....'],
+  error: ['..kkkkkkkk..', '.kwwwwwwwwk.', 'kwwwwwwwwwwk', 'kwkkkwwkkkwk', 'kwkrkwwkrkwk', 'kwkkkwwkkkwk', 'kwwwwkkwwwwk', '.kwwwwwwwwk.', '..kwkwwkwk..', '..kwkwwkwk..', '...kkkkkk...', '............'],
+  git: ['............', '.kkkkkkkkkk.', 'knnnnyynnnnk', 'knnnnyynnnnk', 'kNNNNyyNNNNk', 'kkkkkkkkkkkk', 'knnnkyyknnnk', 'knnnkyyknnnk', 'knnnnkknnnnk', 'kNNNNNNNNNNk', '.kkkkkkkkkk.', '............'],
 };
 
-const cache = new Map();
-/** Merged geometry for an icon key (cached). */
-function iconGeometry(key) {
-  const k = BUILD[key] ? key : 'other';
-  if (!cache.has(k)) {
-    const g = mergeGeometries(BUILD[k](), false);
-    g.computeBoundingSphere();
-    cache.set(k, g);
-  }
-  return cache.get(k);
-}
-const ICON_KEYS = Object.keys(BUILD);
-
-/** Material that shows the icon shading under any tint. */
-function iconMaterial(extra = {}) {
-  return new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.08, ...extra });
-}
-
-/** Icon key for a tool category or a pipeline stage. */
-function iconFor(cat) {
-  return BUILD[cat] ? cat : cat === 'delegate' ? 'agent' : 'other';
-}
-
-return { iconGeometry, ICON_KEYS, iconMaterial, iconFor };
-})();
-const { icon2d } = (() => {
-// Flat versions of the 3D icons, for the legend and the side panel (stroke = currentColor).
-const P = {
-  read: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 11h6M9.5 14h6M9.5 17h4"/>',
-  search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5"/>',
-  edit: '<path d="M4 20l1.2-4.6L16.5 4.1a1.8 1.8 0 0 1 2.6 0l.8.8a1.8 1.8 0 0 1 0 2.6L8.6 18.8z"/><path d="M14.5 6l3.5 3.5"/>',
-  write: '<path d="M6 3h7l4 4v6"/><path d="M13 3v4h4"/><path d="M6 3v18h7"/><path d="M18 16v6M15 19h6"/>',
-  exec: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 10l3 2.5L7 15M12 15.5h5"/>',
-  web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5z"/>',
-  skill: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
-  task: '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 3h6v3H9z"/><path d="M8.5 12.5l2 2 4-4M8.5 18h7"/>',
-  mcp: '<path d="M9 3v4M15 3v4"/><rect x="6.5" y="7" width="11" height="7" rx="2"/><path d="M12 14v3a3 3 0 0 1-3 3H7"/>',
-  agent: '<rect x="4.5" y="7.5" width="15" height="11" rx="3"/><circle cx="9.5" cy="12.5" r="1.2"/><circle cx="14.5" cy="12.5" r="1.2"/><path d="M12 7.5V4.5M12 3.5v.2M2.5 12v2.5M21.5 12v2.5"/>',
-  prompt: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/>',
-  plan: '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 3h6v3H9z"/><path d="M8 10.5l1.2 1.2 2-2M13 11h3M8 15.5l1.2 1.2 2-2M13 16h3"/>',
-  build: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/><circle cx="12" cy="12" r="6.5"/>',
-  test: '<path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z"/><path d="M8.8 12l2.2 2.2 4.3-4.4"/>',
-  ship: '<path d="M12 2.5c3 2.4 4.5 5.6 4.5 9.5v4h-9v-4c0-3.9 1.5-7.1 4.5-9.5z"/><circle cx="12" cy="10" r="1.6"/><path d="M7.5 13.5L5 16.5v2h2.5M16.5 13.5L19 16.5v2h-2.5M10.5 19.5l1.5 2 1.5-2"/>',
-  git: '<circle cx="7" cy="5.5" r="2"/><circle cx="7" cy="18.5" r="2"/><circle cx="17" cy="8.5" r="2"/><path d="M7 7.5v9M17 10.5c0 3.5-3 4.5-10 6"/>',
-  other: '<path d="M12 3l7 9-7 9-7-9z"/>',
-  error: '<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
+// ------------------------------------------------------------------ scenery (16x16) and markers
+const SCENERY = {
+  tree: mirror(['.....kkk', '...kkggg', '..kgglgg', '.kgglggg', '.kglgggg', 'kggggggg', 'kgggggGg', 'kgGggggg', 'kGgggGgg', '.kGGgggG', '.kkGGGGG', '...kkkkk', '......kn', '......kn', '.....knN', '.....kkk']),
+  pine: mirror(['.......k', '......kw', '.....kww', '....kwGG', '....kGGG', '...kwwGG', '..kwGGGG', '..kkGGGG', '...kwwGG', '..kwwGGG', '.kwGGGGG', 'kkGGGGGG', '.kkkkkkk', '......kn', '......kN', '......kk']),
+  cactus: mirror(['......kk', '.....kgl', '.....kgg', '.kk..kgl', 'kglk.kgg', 'kggk.kgl', 'kglk.kgg', 'kgggkkgl', '.kgggggg', '..kkkkgg', '.....kgl', '.....kgg', '.....kgl', '.....kgg', '....kkkk', '........']),
+  rock: mirror([...blank(5), '......kk', '....kkaa', '...kaawa', '..kaaaaa', '..kaaAaa', '.kaaaaaA', '.kAaaAAA', '.kAAAAAA', '..kkkkkk', ...blank(2)]),
+  slime: mirror([...blank(5), '......kk', '....kkrr', '...krrrr', '..krrrrr', '..krwkrr', '..krwkrr', '.krrrrrr', '.krrrkkk', '.kRrrrrr', '.kRRRRRR', '..kkkkkk']),
+  parcel: ['kkkkkkkk', 'knnyynnk', 'knnyynnk', 'kyyyyyyk', 'knnyynnk', 'kNNyyNNk', 'kkkkkkkk'],
+  arrow: ['kkkkkkkkk', 'kyyyyyyyk', '.kyyyyyk.', '..kyyyk..', '...kyk...', '....k....'],
+  alert: ['.kkk.', 'kwwwk', 'kwrwk', 'kwrwk', 'kwrwk', 'kwwwk', 'kwrwk', 'kwwwk', '.kkk.'],
 };
+const SPRITES = { ...ITEMS, ...SCENERY };
+/** Rows of any sprite: an item, a piece of scenery or a person (frame 0 to 2). */
+const spriteRows = (name, frame = 0) => (LOOK[name] ? person(name, frame) : SPRITES[name] || SPRITES.other);
 
+/** Kind of action → item on the trail. */
+const iconFor = (cat) => (ITEMS[cat] ? cat : cat === 'delegate' ? 'agent' : 'other');
+
+/** Which person an agent looks like. Support roles have their own look. */
+function lookOf(agent) {
+  const t = String(agent?.type || '');
+  if (/risk-scout/.test(t)) return 'scout';
+  if (/security-gate/.test(t)) return 'security';
+  if (/diff-reviewer/.test(t)) return 'review';
+  if (/sync-gate/.test(t)) return 'sync';
+  return LOOK[agent?.stage] ? agent.stage : 'agent';
+}
+
+/** Same sprite as SVG, for the legend and the side panel. */
+const svgs = new Map();
 function icon2d(key, cls = '') {
-  return `<svg class="ico ${cls}" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[key] || P.other}</svg>`;
+  if (!svgs.has(key)) {
+    const rows = spriteRows(key);
+    let body = '';
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; ) {
+        let n = 1;
+        while (row[x + n] === row[x]) n++;
+        if (row[x] !== '.') body += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${COLORS[row[x]]}"/>`;
+        x += n;
+      }
+    });
+    svgs.set(key, [rows[0].length, rows.length, body]);
+  }
+  const [w, h, body] = svgs.get(key);
+  return `<svg class="ico ${cls}" viewBox="0 0 ${w} ${h}" width="${w > 12 ? 24 : 18}" height="${w > 12 ? 24 : 18}" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`;
 }
 
-return { icon2d };
-})();
-const { createScene } = (() => {
-// 3D delivery flow for one project. Each main session is a row:
-//   Seu pedido → Tech Lead → Engenheiro → QA → DevOps → Git
-// joined by a conveyor. The work packet travels to the active station, finished
-// segments light up, and a rework arc links QA back to the Engineer when QA rejects.
-
-
-
-
-
-
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const MAX_ROWS = 4;
-const ROW_GAP = 9.5;
-const NODE_X = [-14, -8.4, -2.8, 2.8, 8.4, 14]; // origin, plan, build, test, ship, git
-const STAGE_KEYS = ['plan', 'build', 'test', 'ship'];
-const MAX_SLABS = 8;
-// what each station does, in plain words (shown while it hasn't started yet)
-const STAGE_JOB = ['Vai planejar', 'Vai programar', 'Vai testar', 'Vai enviar ao Git'];
-const STAGE_DID = ['Planejou', 'Programou', 'Aprovou', 'Enviou'];
-const STATUS_PT = {
-  pending: 'Aguardando',
-  active: 'Em andamento',
-  done: 'Concluído',
-  failed: 'Reprovado',
-  stale: 'Sem atividade',
-};
-
-function glowTexture() {
+// ------------------------------------------------------------------ canvas side
+function makeCanvas(w, h, paint) {
   const c = document.createElement('canvas');
-  c.width = c.height = 128;
+  c.width = w;
+  c.height = h;
   const g = c.getContext('2d');
-  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.25, 'rgba(255,255,255,0.45)');
-  grd.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+  paint((color, x, y, rw = 1, rh = 1) => {
+    g.fillStyle = COLORS[color] || color;
+    g.fillRect(x, y, rw, rh);
+  }, g);
+  return c;
 }
+const cache = new Map();
+const cached = (key, make) => {
+  if (!cache.has(key)) cache.set(key, make());
+  return cache.get(key);
+};
+const sprite = (name, frame = 0) =>
+  cached(`s:${name}:${frame}`, () => {
+    const rows = spriteRows(name, frame);
+    return makeCanvas(rows[0].length, rows.length, (px) => rows.forEach((r, y) => [...r].forEach((ch, x) => ch !== '.' && px(ch, x, y))));
+  });
+
+// ---- places of the pipeline, 48x48, standing on the bottom edge
+const brick = (px, x, y, w, h, base, line) => {
+  px(base, x, y, w, h);
+  for (let r = 0; r * 4 < h; r++) {
+    px(line, x, y + r * 4 + 3, w, 1);
+    for (let k = r % 2 ? 2 : 6; k < w; k += 8) px(line, x + k, y + r * 4, 1, Math.min(3, h - r * 4));
+  }
+};
+const door = (px, x, y) => (px('k', x - 1, y - 1, 10, 13), px('n', x, y, 8, 12), px('N', x + 3, y, 1, 12), px('y', x + 6, y + 6));
+const win = (px, x, y, lit) => (px('k', x - 1, y - 1, 7, 7), px(lit ? 'y' : 'B', x, y, 5, 5), px(lit ? 'w' : 'b', x, y, 2, 2));
+const roof = (px, x, y, w, h, c, d) => {
+  for (let i = 0; i < h; i++) {
+    const inset = Math.round(((h - 1 - i) / h) * (w / 2 - 3));
+    px('k', x + inset, y + i, w - inset * 2, 1);
+    px(i % 3 === 2 ? d : c, x + inset + 1, y + i, w - inset * 2 - 2, 1);
+  }
+  px('k', x, y + h, w, 1);
+};
+const PLACES = {
+  home(px, lit) {
+    px('k', 7, 24, 34, 24), brick(px, 8, 24, 32, 23, 'e', 'E');
+    roof(px, 3, 8, 42, 16, 'r', 'R');
+    door(px, 20, 35), win(px, 11, 30, lit), win(px, 32, 30, lit);
+    px('k', 33, 5, 7, 9), px('a', 34, 6, 5, 8);
+  },
+  plan(px, lit) {
+    px('k', 12, 18, 24, 30), brick(px, 13, 18, 22, 29, 'a', 'A');
+    roof(px, 8, 0, 32, 18, 'p', 'P');
+    door(px, 20, 35), win(px, 21, 23, lit);
+    px('y', 23, 7, 2, 6), px('y', 21, 9, 6, 2);
+  },
+  build(px, lit) {
+    px('k', 4, 22, 40, 26), brick(px, 5, 22, 38, 25, 'n', 'N');
+    px('k', 31, 2, 11, 18), brick(px, 32, 3, 9, 17, 'A', 'k');
+    roof(px, 1, 12, 46, 10, 'o', 'O');
+    px('k', 8, 29, 16, 18), px(lit ? 'o' : 'N', 9, 30, 14, 17), px(lit ? 'y' : 'k', 12, 37, 8, 10), px(lit ? 'w' : 'k', 14, 42, 4, 5);
+    px('k', 28, 36, 13, 4), px('a', 29, 37, 11, 2), px('k', 32, 40, 5, 4), px('A', 33, 40, 3, 4), px('k', 30, 44, 9, 3);
+  },
+  test(px, lit) {
+    for (const x of [2, 34]) {
+      px('k', x, 8, 12, 40), brick(px, x + 1, 9, 10, 38, 'a', 'A');
+      for (const m of [0, 5, 10]) px('k', x + m, 4, 3, 5), px('a', x + m + (m ? 0 : 1), 5, 2, 4);
+      win(px, x + 4, 18, lit);
+    }
+    px('k', 13, 18, 22, 30), brick(px, 14, 19, 20, 28, 'a', 'A');
+    for (const m of [14, 20, 26, 32]) px('k', m, 15, 3, 4);
+    px('k', 18, 21, 12, 11), px('b', 19, 22, 10, 7), px('b', 21, 29, 6, 2), px('y', 23, 22, 2, 8), px('y', 20, 24, 8, 2);
+    px('k', 18, 35, 12, 13), px('N', 19, 36, 10, 12);
+    for (const m of [20, 23, 26]) px('a', m, 36, 1, 12);
+    for (const m of [39, 43]) px('a', 19, m, 10, 1);
+  },
+  ship(px, lit) {
+    px('k', 0, 26, 48, 22), px('C', 1, 27, 46, 20);
+    for (const [x, y] of [[4, 30], [36, 32], [8, 40], [38, 42], [28, 45]]) px('c', x, y, 6, 1);
+    px('n', 17, 40, 14, 8), px('N', 17, 43, 14, 1), px('N', 17, 47, 14, 1), px('k', 16, 40, 1, 8), px('k', 31, 40, 1, 8);
+    px('k', 6, 28, 36, 3), px('k', 8, 31, 32, 3), px('k', 11, 34, 26, 3), px('n', 8, 28, 32, 3), px('N', 10, 31, 28, 3), px('N', 13, 34, 22, 2);
+    for (const x of [14, 22, 30]) px(lit ? 'y' : 'k', x, 31, 3, 2);
+    px('k', 23, 3, 3, 25), px('n', 24, 4, 1, 24);
+    px('k', 9, 7, 30, 16), px('w', 10, 8, 28, 14), px('e', 10, 19, 28, 3), px('C', 21, 10, 7, 7), px('w', 23, 12, 3, 3);
+    px('r', 26, 2, 7, 3);
+  },
+  git(px, lit) {
+    px('k', 3, 36, 42, 12), px('a', 4, 37, 40, 4), px('A', 4, 41, 40, 6), px('k', 4, 41, 40, 1);
+    if (lit) {
+      for (const [x, y, h] of [[8, 4, 6], [24, 0, 7], [39, 5, 6], [15, 9, 4], [33, 9, 4]]) px('y', x, y, 1, h), px('w', x, y + 1, 1, 2);
+      px('k', 10, 12, 28, 7), px('n', 11, 13, 26, 5), px('N', 11, 16, 26, 2);
+      px('y', 13, 18, 22, 4), px('w', 16, 18, 3, 2), px('w', 27, 19, 3, 2);
+    } else px('k', 10, 14, 28, 9), px('n', 11, 15, 26, 7), px('N', 11, 20, 26, 2), px('y', 14, 15, 3, 7), px('y', 31, 15, 3, 7);
+    px('k', 10, 22, 28, 15), px('n', 11, 23, 26, 13), px('N', 11, 32, 26, 4), px('y', 14, 23, 3, 13), px('y', 31, 23, 3, 13);
+    px('k', 21, 21, 6, 8), px('y', 22, 22, 4, 6), px('k', 23, 24, 2, 3);
+  },
+};
+/** state: 'dim' (not started, in gray), 'on' (lights on) or 'off'. */
+const place = (name, state) =>
+  cached(`p:${name}:${state}`, () =>
+    makeCanvas(48, 48, (px, g) => {
+      PLACES[name](px, state === 'on');
+      if (state !== 'dim') return;
+      const img = g.getImageData(0, 0, 48, 48);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.round((img.data[i] * 0.3 + img.data[i + 1] * 0.59 + img.data[i + 2] * 0.11) * 0.62 + 30);
+        img.data.set([v, v, v + 6], i);
+      }
+      g.putImageData(img, 0, 0);
+    })
+  );
+
+/** Barrier across the road, 16x32: closed until the user approves the plan. */
+const gate = (open) =>
+  cached(`gate:${open}`, () =>
+    makeCanvas(16, 32, (px) => {
+      for (const y of [0, 22]) px('k', 4, y, 8, 10), px(open ? 'g' : 'm', 5, y + 1, 6, 8), px('w', 6, y + 2, 2, 2);
+      if (open) return;
+      px('k', 5, 10, 6, 12);
+      for (let y = 10; y < 22; y++) px((y >> 1) % 2 ? 'w' : 'r', 6, y, 4, 1);
+    })
+  );
+
+// ---- ground, 16x16 tiles in three regions
+const BIOMES = [
+  { name: 'meadow', base: '#5cb450', tuft: '#3f9440', dirt: '#ecbc5c', dirtDark: '#b8843c', deco: ['tree', 'tree', 'tree', 'rock'], bloom: ['r', 'w', 'y'] },
+  { name: 'desert', base: '#ecc878', tuft: '#cfa04c', dirt: '#cc7c3c', dirtDark: '#94501c', deco: ['cactus', 'cactus', 'rock', 'cactus'], bloom: ['w', 'E', 'E'] },
+  { name: 'snow', base: '#dce8f4', tuft: '#a8c4dc', dirt: '#e4ac5c', dirtDark: '#a87030', deco: ['pine', 'pine', 'pine', 'rock'], bloom: ['c', 'w', 'w'] },
+];
+const grassTile = (b, v) =>
+  cached(`g:${b}:${v}`, () =>
+    makeCanvas(16, 16, (px) => {
+      const t = BIOMES[b];
+      px(t.base, 0, 0, 16, 16);
+      if (v === 1 || v === 4) for (const [x, y] of [[3, 4], [11, 10]]) px(t.tuft, x, y, 1, 2), px(t.tuft, x + 2, y, 1, 2), px(t.tuft, x + 1, y + 1);
+      if (v === 2) for (const [x, y] of [[8, 3], [2, 12], [13, 7]]) px(t.tuft, x, y, 2, 1);
+      if (v === 3) for (const [x, y, c] of [[4, 5, 0], [11, 11, 1]]) px(t.bloom[c], x - 1, y, 3, 1), px(t.bloom[c], x, y - 1, 1, 3), px(t.bloom[2], x, y);
+    })
+  );
+/** sides: bit 1 north, 2 east, 4 south, 8 west = there is grass on that side. todo: road not walked yet, in gray. */
+const dirtTile = (b, sides, v, todo) =>
+  cached(`d:${b}:${sides}:${v}:${todo}`, () =>
+    makeCanvas(16, 16, (px, g) => {
+      const cut = (x, y, w, h) => g.clearRect(x, y, w, h); // the grass below shows through
+      const t = todo ? { ...BIOMES[b], ...(todo === 'night' ? { dirt: '#6c6c70', dirtDark: '#4c4c50' } : { dirt: '#b0b0b0', dirtDark: '#888888' }) } : BIOMES[b];
+      px(t.dirt, 0, 0, 16, 16);
+      for (const [x, y] of v ? [[4, 6], [10, 11]] : [[11, 5], [5, 12]]) px(t.dirtDark, x, y, 2, 1);
+      for (let i = 0; i < 16; i++) {
+        const bump = [0, 0, 1, 1, 0, 0, 0, 1][(i + v * 3) % 8];
+        if (sides & 1) cut(i, 0, 1, 1 + bump), px(t.dirtDark, i, 1 + bump);
+        if (sides & 4) cut(i, 15 - bump, 1, 1 + bump), px(t.dirtDark, i, 14 - bump);
+        if (sides & 8) cut(0, i, 1 + bump, 1), px(t.dirtDark, 1 + bump, i);
+        if (sides & 2) cut(15 - bump, i, 1 + bump, 1), px(t.dirtDark, 14 - bump, i);
+      }
+      for (const [need, x, y] of [[9, 0, 0], [3, 13, 0], [12, 0, 13], [6, 13, 13]]) if ((sides & need) === need) cut(x, y, 3, 3);
+    })
+  );
+
+return { COLORS, PEOPLE, SPRITES, spriteRows, iconFor, lookOf, icon2d, makeCanvas, sprite, place, gate, BIOMES, grassTile, dirtTile };
+})();
+const { T, calm, el, tileKey, hashText, createWorld } = (() => {
+// Small top-down map engine: a low-resolution canvas scaled by whole device pixels, a camera
+// that pans and zooms, HTML labels pinned to the map and one dialogue box.
 
 
-function el(tag, cls, text) {
+const T = 16; // tile size, in map pixels
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = (tag, cls, text) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text != null) e.textContent = text;
   return e;
+};
+const tileKey = (x, y) => `${x},${y}`;
+function hashText(s) {
+  let h = 2166136261;
+  for (const ch of String(s)) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return h >>> 0;
 }
+function noise(x, y, seed) {
+  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/**
+ * paint(view): draws the scene on top of the ground; view = { g, t, x, y, w, h }, already moved to map pixels.
+ * pick(x, y): what is under a map pixel. onLayout(): the size or zoom changed.
+ */
+function createWorld(host, { paint, pick, onLayout, onClick, onHover }) {
+  const canvas = el('canvas', 'pixels');
+  const g = canvas.getContext('2d');
+  const layer = el('div', 'labels');
+  const talk = el('div', 'dialogue');
+  talk.hidden = true;
+  host.append(canvas, layer, talk);
+
+  const cam = { x: 0, y: 0, tx: 0, ty: 0 };
+  let map = { path: new Set(), todo: new Set(), clear: new Set(), biome: 0, seed: 1, w: 0, h: 0 };
+  let zoom = 2; // device pixels per map pixel
+  let dpr = 1;
+  let rightInset = 0;
+  let visible = true;
+  let labels = [];
+  const scale = () => zoom / dpr; // CSS pixels per map pixel
+
+  /** Part of the stage that no panel covers, in CSS pixels. */
+  function area() {
+    const { clientWidth: w, clientHeight: h } = host;
+    const wide = w > 700 && rightInset > 0;
+    const top = wide ? 126 : 136;
+    const bottom = !wide ? h * 0.4 + 24 : talk.offsetTop ? h - talk.offsetTop + 12 : 180;
+    return { x: 0, y: top, w: Math.max(160, w - (wide ? rightInset : 0)), h: Math.max(120, h - top - bottom) };
+  }
+  function resize() {
+    dpr = devicePixelRatio || 1;
+    const { clientWidth: w, clientHeight: h } = host;
+    if (!w || !h) return;
+    canvas.width = Math.ceil((w * dpr) / zoom) + 1;
+    canvas.height = Math.ceil((h * dpr) / zoom) + 1;
+    canvas.style.width = `${canvas.width * scale()}px`;
+    canvas.style.height = `${canvas.height * scale()}px`;
+  }
+  function setZoom(z) {
+    zoom = Math.max(1, Math.min(Math.round(6 * dpr), Math.round(z)));
+    resize();
+  }
+  /** Center a map point in the free area; a map that fits is centered whole. */
+  function lookAt(x, y, now = calm) {
+    const a = area();
+    const s = scale();
+    const vw = a.w / s;
+    const vh = a.h / s;
+    const cx = map.w <= vw ? map.w / 2 : Math.max(vw / 2, Math.min(map.w - vw / 2, x));
+    const cy = map.h <= vh ? map.h / 2 : Math.max(vh / 2, Math.min(map.h - vh / 2, y));
+    cam.tx = cx - (a.x + a.w / 2) / s;
+    cam.ty = cy - (a.y + a.h / 2) / s;
+    if (now) (cam.x = cam.tx), (cam.y = cam.ty);
+  }
+  function pan(dx, dy) {
+    const m = 120;
+    const a = area();
+    const s = scale();
+    cam.tx = Math.max(-m - a.w / s, Math.min(map.w + m, cam.tx + dx));
+    cam.ty = Math.max(-m - a.h / s, Math.min(map.h + m, cam.ty + dy));
+    (cam.x = cam.tx), (cam.y = cam.ty);
+  }
+
+  // ---------------------------------------------------------------- labels and dialogue
+  function setLabels(list) {
+    for (const l of labels) l.el.remove();
+    labels = list;
+    for (const l of list) layer.append(l.el);
+  }
+  function say(title, text, meta, tone = '') {
+    talk.hidden = !title;
+    talk.className = `dialogue ${tone}`;
+    talk.replaceChildren();
+    for (const [cls, v] of [['n', title], ['t', text], ['m', meta]]) if (v) talk.append(el('div', cls, v));
+  }
+
+  // ---------------------------------------------------------------- ground
+  const night = () => {
+    const forced = document.documentElement.dataset.theme;
+    return forced ? forced === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+  let dark = night();
+  const retheme = () => (dark = night());
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  function ground(x0, y0) {
+    const { path, todo, clear, biome, seed } = map;
+    const road = [];
+    const isPath = (x, y) => path.has(tileKey(x, y));
+    for (let ty = Math.floor(y0 / T); ty * T < y0 + canvas.height; ty++) {
+      for (let tx = Math.floor(x0 / T); tx * T < x0 + canvas.width; tx++) {
+        const px = tx * T - x0;
+        const py = ty * T - y0;
+        const n = noise(tx, ty, seed);
+        if (isPath(tx, ty)) {
+          const sides = (isPath(tx, ty - 1) ? 0 : 1) | (isPath(tx + 1, ty) ? 0 : 2) | (isPath(tx, ty + 1) ? 0 : 4) | (isPath(tx - 1, ty) ? 0 : 8);
+          g.drawImage(grassTile(biome, 0), px, py);
+          const gray = !!todo?.has(tileKey(tx, ty));
+          const tile = dirtTile(biome, sides, n > 0.5 ? 1 : 0, gray && (dark ? 'night' : 'day'));
+          road.push([tile, px, py]);
+          continue;
+        }
+        g.drawImage(grassTile(biome, n > 0.94 ? 3 : n > 0.8 ? 1 : n > 0.6 ? 2 : 0), px, py);
+        if (clear.has(tileKey(tx, ty))) continue;
+        const grove = noise(tx >> 2, ty >> 2, seed + 7) > 0.55;
+        const m = noise(tx, ty, seed + 13);
+        if (m < (grove ? 0.6 : 0.07)) g.drawImage(sprite(BIOMES[biome].deco[Math.floor(noise(tx, ty, seed + 29) * 4)]), px, py);
+      }
+    }
+    if (dark) {
+      g.globalCompositeOperation = 'multiply';
+      g.fillStyle = '#7c88bc';
+      g.fillRect(0, 0, canvas.width, canvas.height);
+      g.globalCompositeOperation = 'source-over';
+    }
+    // the road keeps its own colors at night: bright where the work has been, gray ahead
+    for (const [tile, px, py] of road) g.drawImage(tile, px, py);
+  }
+
+  // ---------------------------------------------------------------- pointer
+  const at = (e) => {
+    const r = host.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    return { x, y, mx: Math.round(cam.x) + x / scale(), my: Math.round(cam.y) + y / scale() };
+  };
+  let down = null;
+  let hover = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (down) {
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) down.moved = true;
+      if (down.moved) {
+        pan((down.lx - e.clientX) / scale(), (down.ly - e.clientY) / scale());
+        (down.lx = e.clientX), (down.ly = e.clientY);
+        onHover?.(null);
+      }
+      return;
+    }
+    const p = at(e);
+    hover = pick(p.mx, p.my);
+    canvas.style.cursor = hover ? 'pointer' : 'grab';
+    onHover?.(hover, p);
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    const click = down && !down.moved;
+    down = null;
+    if (!click) return;
+    const p = at(e);
+    onClick?.(pick(p.mx, p.my));
+  });
+  canvas.addEventListener('pointercancel', () => (down = null));
+  canvas.addEventListener('pointerleave', () => {
+    hover = null;
+    onHover?.(null);
+  });
+  let wheel = 0;
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      if (!e.ctrlKey) return pan(e.deltaX / scale(), e.deltaY / scale());
+      wheel += e.deltaY;
+      if (Math.abs(wheel) < 40) return;
+      const before = zoom;
+      setZoom(zoom - Math.sign(wheel));
+      wheel = 0;
+      if (zoom !== before) onLayout?.('zoom');
+    },
+    { passive: false }
+  );
+
+  // ---------------------------------------------------------------- loop (30 frames a second is plenty here)
+  let last = 0;
+  let time = 0;
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (document.hidden || !visible || now - last < 32) return;
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (!calm) time += dt;
+    const k = 1 - Math.exp(-dt * 7);
+    cam.x += (cam.tx - cam.x) * k;
+    cam.y += (cam.ty - cam.y) * k;
+    const x = Math.round(cam.x);
+    const y = Math.round(cam.y);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    ground(x, y);
+    g.setTransform(1, 0, 0, 1, -x, -y);
+    paint({ g, t: time, dt, x, y, w: canvas.width, h: canvas.height, hover });
+    const s = scale();
+    for (const l of labels) {
+      const lx = (l.x - x) * s;
+      const ly = (l.y - y) * s;
+      const out = l.hidden || lx < -200 || ly < -120 || lx > host.clientWidth + 200 || ly > host.clientHeight + 120;
+      l.el.style.display = out ? 'none' : '';
+      if (!out) l.el.style.transform = `translate(${Math.round(lx)}px, ${Math.round(ly)}px) translate(-50%, ${l.above ? '-100%' : '0'})`;
+    }
+  }
+  requestAnimationFrame(loop);
+
+  function layout() {
+    resize();
+    if (host.clientWidth && host.clientHeight) onLayout?.('size');
+  }
+  new ResizeObserver(layout).observe(host);
+
+  return {
+    area, scale, setZoom, lookAt, setLabels, say,
+    ratio: () => devicePixelRatio || 1,
+    setMap: (m) => (map = m),
+    setInset(px) {
+      if (px === rightInset) return;
+      rightInset = px;
+      talk.style.right = `${px + 24}px`;
+      layout();
+    },
+    setVisible(v) {
+      visible = v;
+      host.hidden = !v;
+      if (v) layout();
+    },
+  };
+}
+
+return { T, calm, el, tileKey, hashText, createWorld };
+})();
+const { createHistoryScene, shadow, halo, brackets } = (() => {
+// History of one chat as a trail through a pixel art map: a sign for each of your requests, an
+// item on the ground for each action and, off the trail, the people Claude called to help.
+// The hero stands where the chat is now; clicking a sign only moves the camera.
+
+
+
+
+
+const MAX_ITEMS = 1500;
+const STAGE_LABEL = { plan: 'Tech Lead', build: 'Engenheiro', test: 'QA', ship: 'DevOps' };
+const STAGE_DONE = { plan: 'planejou a tarefa', build: 'escreveu o código', test: 'testou o resultado', ship: 'enviou para o GitHub' };
+const STAGE_DOING = { plan: 'planejando', build: 'escrevendo o código', test: 'testando', ship: 'enviando para o GitHub' };
+const GEM = { read: 'b', search: 'c', edit: 'w', write: 'e', exec: 'a', web: 'C', skill: 'p', task: 'g', mcp: 'y' };
+
+function createHistoryScene(host, { onSelectTurn, onHover } = {}) {
+  let data = null;
+  let live = false;
+  let model = null;
+  let chosen = null; // turn the user picked; null = where the chat is now
+  let now = null; // { title, text, meta, tone, label }: what to say about the current moment
+  let userZoom = false;
+  const hero = { i: 0, to: 0 }; // position along the trail, in tiles
+
+  const world = createWorld(host, {
+    paint,
+    pick: (x, y) => model?.spots.get(tileKey(Math.floor(x / T), Math.floor(y / T))) || null,
+    onClick: (p) => p?.turn && onSelectTurn?.(p.turn.n, p),
+    onHover,
+    onLayout(why) {
+      if (why === 'zoom') userZoom = true;
+      if (data) build(true);
+    },
+  });
+
+  const open = () => live || (now?.tone || '').includes('you');
+
+  // ---------------------------------------------------------------- data → tiles
+  function layout(h) {
+    const area = world.area();
+    const s = world.scale();
+    const cols = Math.max(9, Math.min(40, Math.floor(area.w / s / T) - 2));
+    const span = Math.min(cols - 1, Math.ceil(184 / (T * s))); // tiles an agent's name takes
+    const nameRows = Math.ceil(46 / (T * s));
+
+    let first = 0;
+    for (let i = h.turns.length - 1, n = 0; i >= 0; i--) {
+      n += h.turns[i].items.length;
+      if (n > MAX_ITEMS) {
+        first = i + 1;
+        break;
+      }
+    }
+    // rows of cells; each entry sits at `c` cells from where its row starts
+    const rows = [{ list: [], agents: false }];
+    let c = 0;
+    const put = (entry, size) => {
+      if (c + size > cols - 1) rows.push({ list: [], agents: false }), (c = 1);
+      const row = rows[rows.length - 1];
+      row.list.push({ ...entry, c: c + Math.floor((size - 1) / 2) });
+      if (entry.kind === 'agent') row.agents = true;
+      c += size;
+    };
+    for (const turn of h.turns.slice(first)) {
+      put({ kind: 'turn', turn }, 2);
+      for (const it of turn.items) put({ kind: it.kind, ref: it.ref, turn }, it.kind === 'agent' ? span : 1);
+    }
+    const lastCell = c;
+
+    const m = { id: h.meta.id, trail: [], path: new Set(), todo: new Set(), clear: new Set(), spots: new Map(), signs: [], tools: [], agents: [] };
+    const step = (x, y) => {
+      m.trail.push({ x, y });
+      m.path.add(tileKey(x, y));
+    };
+    let y = 2;
+    rows.forEach((row, r) => {
+      const at = (cell) => 1 + (r % 2 ? cols - 1 - cell : cell);
+      const base = m.trail.length;
+      const end = r === rows.length - 1 ? Math.min(cols - 1, lastCell) : cols - 1;
+      for (let i = 0; i <= end; i++) step(at(i), y);
+      for (const it of row.list) {
+        const x = at(it.c);
+        const i = base + it.c;
+        if (it.kind === 'turn') {
+          m.signs.push({ x, y: y - 1, i, turn: it.turn });
+          const p = { kind: 'turn', turn: it.turn };
+          m.spots.set(tileKey(x, y - 1), p).set(tileKey(x, y), p);
+        } else if (it.kind === 'tool') {
+          m.tools.push({ x, y, i, tool: it.ref });
+          m.spots.set(tileKey(x, y), { kind: 'tool', tool: it.ref, turn: it.turn });
+        } else {
+          m.agents.push({ x, y: y + 2, i, agent: it.ref });
+          m.path.add(tileKey(x, y + 1)).add(tileKey(x, y + 2));
+          m.spots.set(tileKey(x, y + 2), { kind: 'agent', agent: it.ref, turn: it.turn });
+          for (let dx = -3; dx <= 3; dx++) for (let dy = 1; dy <= 3 + nameRows; dy++) m.clear.add(tileKey(x + dx, y + dy));
+        }
+      }
+      if (r === rows.length - 1 && open()) {
+        // the road goes on, in gray: there is more to come
+        for (let k = 1, x = at(end), ty = y; k <= 5; k++) {
+          if (end + k <= cols - 1) x = at(end + k);
+          else ty++;
+          m.path.add(tileKey(x, ty));
+          m.todo.add(tileKey(x, ty));
+          m.clear.add(tileKey(x - 1, ty)).add(tileKey(x + 1, ty));
+        }
+      }
+      for (let x = 0; x <= cols + 1; x++) for (const dy of [-1, 1]) m.clear.add(tileKey(x, y + dy));
+      const height = 3 + (row.agents ? 2 + nameRows : 0);
+      if (r < rows.length - 1) for (let k = 1; k < height; k++) step(at(end), y + k);
+      y += height;
+    });
+    m.w = (cols + 2) * T;
+    m.h = y * T;
+    m.count = m.signs.length + m.tools.length + m.agents.length;
+    m.seed = hashText(h.meta.id);
+    // every project is a region of its own
+    m.biome = hashText(h.meta.project?.name || h.meta.cwd || '') % BIOMES.length;
+    return m;
+  }
+
+  function build(keepPlace) {
+    const before = model;
+    const scale = world.scale();
+    if (!userZoom) {
+      // the biggest zoom that shows the whole trail, never below two CSS pixels per map pixel
+      const r = world.ratio();
+      const area = world.area();
+      const min = Math.max(1, Math.ceil((area.w > 420 ? 2 : 1.5) * r));
+      for (let z = Math.round(4 * r); z >= min; z--) {
+        world.setZoom(z);
+        model = layout(data);
+        if (model.h * world.scale() <= area.h && model.trail.length > 1) break;
+      }
+    } else model = layout(data);
+    world.setMap(model);
+
+    const cards = model.agents.map(({ x, y, agent: a }) => {
+      const doing = !a.end && a.live;
+      const support = supportLabel(a.type);
+      const sub = a.stage
+        ? a.verdict === 'fail' ? 'reprovou: volta para o Engenheiro' : a.verdict === 'pass' ? 'aprovou o resultado' : support ? (doing ? 'trabalhando' : 'terminou') : doing ? STAGE_DOING[a.stage] : STAGE_DONE[a.stage]
+        : clip(a.desc || 'agente ajudante', 34);
+      const card = el('div', `fcard ${a.verdict === 'fail' || a.err ? 'failed' : doing ? 'active' : 'done'}`);
+      card.append(el('div', 'n', support || (a.stage ? STAGE_LABEL[a.stage] : agentLabel(a.type))), el('div', 'm', sub));
+      return { el: card, x: x * T + 8, y: (y + 1) * T + 8 };
+    });
+    const target = model.trail.length - 1;
+    const end = model.trail[target];
+    if (now) {
+      const c = el('div', `fcard now ${now.tone}`);
+      c.append(el('div', 'n', now.label));
+      cards.push({ el: c, above: true, x: end.x * T + 8, y: end.y * T - 6 });
+    }
+    world.setLabels(cards);
+
+    hero.to = target;
+    // a new layout moves the tiles, so the hero cannot keep an old position
+    if (calm || !before || before.id !== model.id) hero.i = calm ? target : Math.max(0, target - 14);
+    else if (before.trail.length !== model.trail.length || keepPlace) hero.i = Math.min(hero.i, model.trail.length - 1);
+    if (!before || before.id !== model.id || keepPlace || scale !== world.scale()) focus(true);
+    else if (chosen == null && model.signs.length > before.signs.length) focus(); // a new request: follow the hero
+    announce();
+  }
+
+  // ---------------------------------------------------------------- selection
+  const selection = () => (chosen == null ? null : model?.signs.find((s) => s.turn.n === chosen)) || null;
+  function focus(jump) {
+    const s = selection() || model?.trail[model.trail.length - 1];
+    if (s) world.lookAt(s.x * T + 8, s.y * T + 8, jump);
+  }
+  function announce() {
+    const t = selection()?.turn;
+    if (!t) return now ? world.say(now.title, now.text, now.meta, now.tone) : world.say(null);
+    const n = t.tools.length;
+    const did = n ? `O Claude fez ${n} ${n === 1 ? 'ação' : 'ações'}` : t.agents.length ? 'O Claude' : 'Só respondeu, sem usar ferramentas';
+    const called = t.agents.length ? ` ${n ? 'e ' : ''}chamou ${t.agents.length} ${t.agents.length > 1 ? 'agentes' : 'agente'}` : '';
+    world.say(t.prompt ? `Seu pedido nº ${t.n + 1}` : 'Começo do chat', t.prompt || 'O Claude trabalhou antes do primeiro pedido', did + called);
+  }
+
+  // ---------------------------------------------------------------- drawing
+  function paint({ g, t, dt, x: vx, y: vy, w: vw, h: vh, hover }) {
+    if (!model) return;
+    const seen = (o) => o.x * T > vx - 48 && o.x * T < vx + vw + 48 && o.y * T > vy - 48 && o.y * T < vy + vh + 48;
+    const beat = Math.floor(t * 4) % 2;
+    for (const o of model.tools) if (seen(o)) g.drawImage(sprite(o.tool.err ? 'error' : iconFor(o.tool.cat)), o.x * T + 2, o.y * T + 2);
+    const sel = selection();
+    for (const s of model.signs) {
+      if (!seen(s)) continue;
+      g.drawImage(sprite('prompt'), s.x * T + 2, s.y * T + 4);
+      if (s === sel) g.drawImage(sprite('arrow'), s.x * T + 3, s.y * T - 5 - beat);
+    }
+    for (const o of model.agents) {
+      if (!seen(o)) continue;
+      const a = o.agent;
+      const doing = !a.end && a.live;
+      const x = o.x * T;
+      const y = o.y * T;
+      shadow(g, x, y);
+      g.drawImage(sprite(lookOf(a), doing ? 1 + beat : 0), x, y);
+      if (a.verdict === 'fail' || a.err) g.drawImage(sprite('slime'), x + 17, y - beat);
+      // the last things this agent did, as small gems
+      const last = a.tools.slice(-8);
+      last.forEach((tl, i) => {
+        const gx = x + 8 - last.length * 3 + i * 6;
+        g.fillStyle = COLORS.k;
+        g.fillRect(gx, y + 17, 5, 5);
+        g.fillStyle = COLORS[tl.err ? 'r' : GEM[tl.cat] || 'Y'];
+        g.fillRect(gx + 1, y + 18, 3, 3);
+      });
+    }
+
+    // the hero walks to the end of the trail, where the chat is; faster when it is far away
+    const gap = hero.to - hero.i;
+    const walking = Math.abs(gap) > 0.02;
+    if (walking) {
+      const v = Math.max(6, Math.abs(gap) * 2.5) * dt;
+      hero.i = calm || Math.abs(gap) <= v ? hero.to : hero.i + Math.sign(gap) * v;
+    }
+    const a = model.trail[Math.floor(hero.i)];
+    const b = model.trail[Math.ceil(hero.i)] || a;
+    if (!a) return;
+    const f = hero.i % 1;
+    const hx = Math.round((a.x + (b.x - a.x) * f) * T);
+    const hy = Math.round((a.y + (b.y - a.y) * f) * T) - 3;
+    shadow(g, hx, hy);
+    g.drawImage(sprite('hero', walking ? 1 + (Math.floor(t * 8) % 2) : 0), hx, hy);
+
+    if (open()) halo(g, hx, hy + 1, 16, 16, t, (now?.tone || '').includes('you') ? 'm' : 'y');
+    if (hover) for (const [k, p] of model.spots) if (p === hover) return brackets(g, ...k.split(',').map(Number));
+  }
+
+  return {
+    setHistory(h, { isLive = false, state = null } = {}) {
+      now = state;
+      const same = model && h && model.id === h.meta.id;
+      data = h;
+      live = isLive;
+      if (!same) userZoom = false;
+      if (h) build(false);
+    },
+    selectTurn(n) {
+      chosen = n;
+      if (!model) return;
+      focus();
+      announce();
+    },
+    setInset: world.setInset,
+    /** Back to where the chat is now. */
+    recenter() {
+      userZoom = false;
+      chosen = null;
+      if (data) build(true);
+    },
+    setVisible: world.setVisible,
+  };
+}
+
+function shadow(g, x, y) {
+  g.fillStyle = 'rgba(20,14,30,0.35)';
+  g.fillRect(x + 3, y + 14, 10, 2);
+}
+/** Blinking frame that marks where the flow is. */
+function halo(g, x, y, w, h, t, color) {
+  const out = calm ? 3 : 2 + Math.round((Math.sin(t * 5) + 1) * 1.5);
+  const [l, u, r, b] = [x - out, y - out, x + w + out, y + h + out];
+  for (const [c, k] of [['k', 1], [color, 0]]) {
+    g.fillStyle = COLORS[c];
+    for (const [cx, cy, sx, sy] of [[l, u, 0, 0], [r, u, 1, 0], [l, b, 0, 1], [r, b, 1, 1]]) {
+      const n = Math.round(w / 3);
+      g.fillRect(cx - sx * n - k, cy - sy * 2 - k, n + k * 2, 2 + k * 2);
+      g.fillRect(cx - sx * 2 - k, cy - sy * n - k, 2 + k * 2, n + k * 2);
+    }
+  }
+}
+function brackets(g, x, y, w = 1, h = 1) {
+  g.fillStyle = COLORS.w;
+  const [l, t, r, b] = [x * T - 1, y * T - 1, (x + w) * T, (y + h) * T];
+  for (const [cx, cy, sx, sy] of [[l, t, 0, 0], [r, t, -4, 0], [l, b, 0, -4], [r, b, -4, -4]]) g.fillRect(cx + sx, cy, 5, 1), g.fillRect(cx, cy + sy, 1, 5);
+}
+
+return { createHistoryScene, shadow, halo, brackets };
+})();
+const { createScene } = (() => {
+// Delivery pipeline as a pixel art map. The hero carries the task from your house to the
+// Tech Lead's tower, the Engineer's forge, the QA's keep, the DevOps harbor and the Git chest.
+// Between the tower and the forge there is a gate that only the user's approval opens.
+// The road walked so far is bright and the rest is gray. When something is rejected, the path
+// back to the forge opens, with slimes on it.
+
+
+
+
+
+const MAX_ROWS = 4;
+const BLOCK = 19; // tiles from one delivery to the next
+const COLS = 23;
+// where each place stands: the tile in front of its door
+const SPOTS = [
+  { key: 'home', x: 3, y: 6 },
+  { key: 'plan', x: 10, y: 6 },
+  { key: 'gate', x: 13, y: 6 },
+  { key: 'build', x: 18, y: 6 },
+  { key: 'test', x: 18, y: 15 },
+  { key: 'ship', x: 11, y: 15 },
+  { key: 'git', x: 3, y: 15 },
+];
+const GATE_X = 14; // the hero waits one tile before it
+const BACK_X = 15; // column of the rework path
+const STAGE_KEYS = ['plan', 'build', 'test', 'ship'];
+const stageOf = (spot) => STAGE_KEYS.indexOf(spot.key);
+const stopAt = (key) => SPOTS.findIndex((s) => s.key === key);
+const GIT = stopAt('git');
+const LABELS = ['Tech Lead', 'Engenheiro', 'QA', 'DevOps'];
+// what each place does, in plain words (shown while it hasn't started yet)
+const STAGE_JOB = ['Vai planejar', 'Vai programar', 'Vai testar', 'Vai enviar ao Git'];
+const STAGE_DID = ['Planejou', 'Programou', 'Aprovou', 'Enviou'];
 
 function fmtDur(ms) {
   if (!ms || ms < 0) return '';
@@ -2076,1161 +2706,287 @@ function fmtDur(ms) {
   const m = Math.floor(s / 60);
   return m < 60 ? `${m} min ${s % 60}s` : `${Math.floor(m / 60)} h ${m % 60} min`;
 }
+const line = (x0, y0, x1, y1) => {
+  const out = [];
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+  for (let i = 0; i <= n; i++) out.push({ x: x0 + Math.sign(x1 - x0) * i, y: y0 + Math.sign(y1 - y0) * i });
+  return out;
+};
+// house → forge, around the corner, keep → chest
+const TRAIL = [...line(3, 6, 21, 6), ...line(21, 7, 21, 15), ...line(20, 15, 3, 15)];
+const BACK = [...line(BACK_X, 15, BACK_X, 6)];
+const STOP = SPOTS.map((s) => TRAIL.findIndex((p) => p.x === s.x && p.y === s.y));
 
 function createScene(host, { onSelect, onFocusRow } = {}) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  host.appendChild(renderer.domElement);
-  const labelRenderer = new CSS2DRenderer();
-  Object.assign(labelRenderer.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
-  host.appendChild(labelRenderer.domElement);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 500);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.minDistance = 8;
-  controls.maxDistance = 90;
-  controls.maxPolarAngle = 1.45;
-
-  scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-  sun.position.set(-8, 18, 12);
-  scene.add(sun);
-  const glow = glowTexture();
-
-  // ------------------------------------------------------------ palette
-  let pal = {};
-  let light = false;
-  function readPalette() {
-    const keys = ['sky', 'panel', 'ink', 'ink-2', 'ink-3', 'running', 'thinking', 'waiting', 'error', 'idle', 'focus', 'c-read', 'c-search', 'c-edit', 'c-write', 'c-exec', 'c-web', 'c-skill', 'c-task', 'c-mcp', 'c-agent'];
-    pal = Object.fromEntries(keys.map((k) => [k, new THREE.Color(css('--' + k))]));
-    pal.line = new THREE.Color(css('--ink-3'));
-    light = pal.sky.getHSL({}).l > 0.5;
-    scene.background = pal.sky;
-    scene.fog = new THREE.Fog(pal.sky, 45, 140);
-  }
-  readPalette();
-  const stageColor = (s) =>
-    ({ pending: pal.idle, active: s.agentStatus === 'waiting' ? pal.waiting : s.agentStatus === 'error' ? pal.error : pal.running, done: pal.thinking, failed: pal.error, stale: pal.idle })[s.status] || pal.idle;
-  const stepCat = (st) => stepCategory(st.tool, st.step);
-  const slabColor = (st) => {
-    if (st.st === 'error') return pal.error;
-    const c = stepCat(st);
-    return pal['c-' + (c === 'delegate' ? 'agent' : c)] || pal['ink-2'];
-  };
-
-  // ------------------------------------------------------------ floor
-  const floorMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.18 });
-  const floor = new THREE.Group();
-  for (let x = -20; x <= 20; x += 2) floor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, -40), new THREE.Vector3(x, 0, 12)]), floorMat));
-  for (let z = -40; z <= 12; z += 2) floor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-20, 0, z), new THREE.Vector3(20, 0, z)]), floorMat));
-  floor.position.y = -0.62;
-  scene.add(floor);
-
-  function applyTheme() {
-    floorMat.color.copy(pal.line);
-    floorMat.opacity = light ? 0.22 : 0.16;
-    for (const r of rows.values()) r.retheme();
-  }
-  const retheme = () => {
-    readPalette();
-    applyTheme();
-  };
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
-  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-  // ------------------------------------------------------------ shared geometry
-  const geo = {
-    pad: new THREE.CylinderGeometry(1.35, 1.5, 0.22, 6),
-    ring: new THREE.TorusGeometry(1.75, 0.04, 8, 64),
-    dot: new THREE.SphereGeometry(0.09, 10, 8),
-    other: new THREE.SphereGeometry(0.2, 16, 10),
-  };
-  const NODE_Y = 0.55;
-
-  // ------------------------------------------------------------ rows
-  const rows = new Map(); // sid → row
-  let focused = null;
+  let detail = null;
   let selected = null;
-  const pickables = [];
+  let focused = null;
+  let userZoom = false;
+  let now = null; // what to say about the current moment, from the app
+  let shape = ''; // what the camera was last framed for
+  const rows = new Map(); // sid → { flow, top, hero, ... }
 
-  function cardLabel(cls, onClick) {
-    const holder = el('div');
-    const card = el('div', 'fcard ' + cls);
-    if (onClick) card.addEventListener('click', onClick);
-    holder.appendChild(card);
-    const obj = new CSS2DObject(holder);
-    obj.center.set(0.5, 1);
-    return { obj, card };
-  }
-
-  function makeRow(flow) {
-    const group = new THREE.Group();
-    scene.add(group);
-    const curvePts = [];
-    NODE_X.forEach((x, i) => {
-      curvePts.push(new THREE.Vector3(x, NODE_Y, 0));
-      if (i < NODE_X.length - 1) curvePts.push(new THREE.Vector3(x + 2.8, NODE_Y + 0.35, 0));
-    });
-    const curve = new THREE.CatmullRomCurve3(curvePts, false, 'centripetal');
-    const nodeU = NODE_X.map((x) => (x - NODE_X[0]) / (NODE_X[NODE_X.length - 1] - NODE_X[0]));
-    // u along curve is not linear in x; map by sampling
-    const samples = 400;
-    const xs = [];
-    for (let i = 0; i <= samples; i++) xs.push(curve.getPointAt(i / samples).x);
-    const uAtX = (x) => {
-      let best = 0;
-      for (let i = 0; i <= samples; i++) if (Math.abs(xs[i] - x) < Math.abs(xs[best] - x)) best = i;
-      return best / samples;
-    };
-    for (let i = 0; i < nodeU.length; i++) nodeU[i] = uAtX(NODE_X[i]);
-
-    // conveyor segments
-    const segs = [];
-    for (let i = 0; i < NODE_X.length - 1; i++) {
-      const pts = [];
-      for (let k = 0; k <= 24; k++) pts.push(curve.getPointAt(nodeU[i] + ((nodeU[i + 1] - nodeU[i]) * k) / 24));
-      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.075, 8, false);
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.2, transparent: true }));
-      group.add(m);
-      segs.push(m);
-    }
-
-    // flow particles along lit part
-    const particles = [];
-    for (let i = 0; i < 18; i++) {
-      const p = new THREE.Mesh(geo.dot, new THREE.MeshBasicMaterial({ transparent: true }));
-      p.userData.offset = i / 18;
-      group.add(p);
-      particles.push(p);
-    }
-
-    // origin (session / orchestrator)
-    // the chat itself: a speech bubble (your request starts the flow)
-    const origin = new THREE.Mesh(iconGeometry('prompt'), iconMaterial({ emissiveIntensity: 0.6 }));
-    origin.scale.setScalar(2);
-    origin.position.set(NODE_X[0], NODE_Y + 0.3, 0);
-    origin.userData.pick = { kind: 'main', sid: flow.sid };
-    group.add(origin);
-    pickables.push(origin);
-    const originPad = new THREE.Mesh(geo.pad, new THREE.MeshStandardMaterial({ roughness: 0.8, transparent: true, opacity: 0.85 }));
-    originPad.position.set(NODE_X[0], -0.5, 0);
-    originPad.scale.setScalar(0.75);
-    group.add(originPad);
-    const originHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false }));
-    originHalo.scale.setScalar(2.6);
-    originHalo.position.copy(origin.position);
-    group.add(originHalo);
-    const originLabel = cardLabel('origin', () => onSelect?.(flow.sid));
-    originLabel.obj.center.set(0.5, 0);
-    originLabel.obj.position.set(NODE_X[0], -0.9, 0.6);
-    group.add(originLabel.obj);
-
-    // generic subagents next to the orchestrator
-    const otherMeshes = [];
-
-    // stations
-    const stations = STAGE_KEYS.map((key, i) => {
-      const x = NODE_X[i + 1];
-      const sg = new THREE.Group();
-      sg.position.set(x, 0, 0);
-      group.add(sg);
-      const pad = new THREE.Mesh(geo.pad, new THREE.MeshStandardMaterial({ roughness: 0.75, transparent: true }));
-      pad.position.y = -0.5;
-      sg.add(pad);
-      // station icon: clipboard (plan), gear (build), shield (test), rocket (ship)
-      const mat = iconMaterial({ emissiveIntensity: 0.6, transparent: true });
-      const body = new THREE.Group();
-      const main = new THREE.Mesh(iconGeometry(key), mat);
-      main.scale.setScalar(2.6);
-      body.add(main);
-      body.position.y = NODE_Y + 0.45;
-      sg.add(body);
-      for (const m of body.children) {
-        m.userData.pick = { kind: 'stage', sid: flow.sid, key };
-        pickables.push(m);
-      }
-      pad.userData.pick = { kind: 'stage', sid: flow.sid, key };
-      pickables.push(pad);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false }));
-      halo.scale.setScalar(3.4);
-      halo.position.y = NODE_Y + 0.35;
-      sg.add(halo);
-      const ring = new THREE.Mesh(geo.ring, new THREE.MeshBasicMaterial({ transparent: true }));
-      ring.rotation.x = Math.PI / 2;
-      ring.position.y = -0.36;
-      sg.add(ring);
-      // the stage's latest actions, as small icons in a row behind the station
-      const slabs = [];
-      for (let k = 0; k < MAX_SLABS; k++) {
-        const s = new THREE.Mesh(iconGeometry('other'), iconMaterial({ transparent: true }));
-        s.scale.setScalar(0.62);
-        s.position.set(-1.05 + (k % 4) * 0.7, -0.15 + Math.floor(k / 4) * 0.55, -1.9);
-        s.visible = false;
-        sg.add(s);
-        slabs.push(s);
-      }
-      const label = cardLabel('stage', () => onSelect?.({ sid: flow.sid, key }));
-      label.obj.position.set(0, NODE_Y + (i % 2 ? 2.9 : 1.6), 0);
-      sg.add(label.obj);
-      return { key, sg, pad, body, main, mat, halo, ring, slabs, label, data: null };
-    });
-
-    // git endpoint
-    const git = new THREE.Group();
-    git.position.set(NODE_X[5], 0, 0);
-    group.add(git);
-    const gitMat = iconMaterial({ emissiveIntensity: 0.5 });
-    const gitIcon = new THREE.Mesh(iconGeometry('git'), gitMat);
-    gitIcon.scale.setScalar(2.2);
-    gitIcon.position.y = NODE_Y + 0.3;
-    git.add(gitIcon);
-    const gitLabel = cardLabel('git');
-    gitLabel.obj.center.set(0.5, 0);
-    gitLabel.obj.position.set(0, -0.9, 0.6);
-    git.add(gitLabel.obj);
-
-    // rework path QA → Engenheiro: a loop on the floor, in front of the conveyor
-    const ax0 = NODE_X[3];
-    const ax1 = NODE_X[2];
-    const arcCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(ax0, -0.3, 1.3),
-      new THREE.Vector3(ax0 - 1.2, -0.3, 2.7),
-      new THREE.Vector3((ax0 + ax1) / 2, -0.3, 3.1),
-      new THREE.Vector3(ax1 + 1.2, -0.3, 2.7),
-      new THREE.Vector3(ax1 + 0.15, -0.3, 1.45),
-    ]);
-    const arcMat = new THREE.MeshBasicMaterial({ transparent: true });
-    const arc = new THREE.Mesh(new THREE.TubeGeometry(arcCurve, 60, 0.07, 8, false), arcMat);
-    group.add(arc);
-    const arcHead = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 12), new THREE.MeshBasicMaterial({ transparent: true }));
-    const endP = arcCurve.getPointAt(1);
-    const endT = arcCurve.getTangentAt(1);
-    arcHead.position.copy(endP);
-    arcHead.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), endT);
-    group.add(arcHead);
-    const arcDots = [];
-    for (let i = 0; i < 5; i++) {
-      const d = new THREE.Mesh(geo.dot, new THREE.MeshBasicMaterial({ transparent: true }));
-      d.scale.setScalar(1.3);
-      d.userData.offset = i / 5;
-      group.add(d);
-      arcDots.push(d);
-    }
-    const arcLabel = cardLabel('rework');
-    arcLabel.obj.center.set(0.5, 0);
-    arcLabel.obj.position.set((ax0 + ax1) / 2, -0.3, 3.3);
-    group.add(arcLabel.obj);
-
-    // work packet
-    // the work order travelling between stations: a clipboard
-    const packet = new THREE.Mesh(iconGeometry('task'), iconMaterial({ emissiveIntensity: 0.9 }));
-    packet.scale.setScalar(0.95);
-    const packetHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false }));
-    packetHalo.scale.setScalar(1.6);
-    group.add(packet, packetHalo);
-
-    const row = {
-      sid: flow.sid,
-      group,
-      curve,
-      nodeU,
-      segs,
-      particles,
-      origin,
-      originPad,
-      originHalo,
-      originLabel,
-      otherMeshes,
-      stations,
-      git,
-      gitMat,
-      gitLabel,
-      arc,
-      arcMat,
-      arcCurve,
-      arcDots,
-      arcHead,
-      arcLabel,
-      packet,
-      packetHalo,
-      packetU: 0,
-      targetU: 0,
-      data: flow,
-      z: 0,
-      zTarget: 0,
-      born: performance.now(),
-      dying: 0,
-      retheme() {
-        originPad.material.color.copy(pal.panel).lerp(pal.line, 0.25);
-        for (const s of stations) s.pad.material.color.copy(pal.panel).lerp(pal.line, 0.3);
-      },
-    };
-    row.retheme();
-    group.scale.setScalar(0.01);
-    return row;
-  }
-
-  function disposeRow(r) {
-    scene.remove(r.group);
-    r.group.traverse((o) => {
-      if (o.isCSS2DObject) o.element.remove();
-      if (o.material) o.material.dispose?.();
-      if (o.geometry && !Object.values(geo).includes(o.geometry)) o.geometry.dispose();
-    });
-    for (let i = pickables.length - 1; i >= 0; i--) {
-      let p = pickables[i];
-      while (p && p !== r.group) p = p.parent;
-      if (p === r.group) pickables.splice(i, 1);
-    }
-  }
-
-  // ------------------------------------------------------------ data → row
-  function fillCard(card, parts) {
-    card.replaceChildren();
-    for (const [cls, text] of parts) if (text) card.appendChild(el('div', cls, text));
-  }
-
-  function updateRow(row, flow, agentsById) {
-    row.data = flow;
-    const run = flow.run;
-    const isFocus = focused === flow.sid;
-
-    // origin card
-    const runText = run ? `${run.task ? run.task : 'Pipeline'}${flow.runs > 1 ? ` · execução ${flow.runs}` : ''}` : 'Sem pipeline';
-    fillCard(row.originLabel.card, [
-      ['n', 'Seu pedido'],
-      ['t', isFocus ? runText : null],
-      ['s', isFocus ? flow.step : null],
-    ]);
-    row.originLabel.card.className = `fcard origin ${flow.status} ${isFocus ? 'focus' : 'quiet'} ${selected === flow.sid ? 'sel' : ''}`;
-
-    // stations
-    row.stations.forEach((st, i) => {
-      const s = run ? run.stages[i] : { key: st.key, status: 'pending', attempts: 0, label: ['Tech Lead', 'Engenheiro', 'QA', 'DevOps'][i] };
-      st.data = s;
-      const label = s.label || ['Tech Lead', 'Engenheiro', 'QA', 'DevOps'][i];
-      let line2 = STATUS_PT[s.status];
-      if (s.status === 'pending') line2 = STAGE_JOB[i];
-      else if (s.status === 'active') line2 = s.step || 'Em andamento';
-      else if (s.status === 'done' && s.key === 'ship' && s.result) line2 = s.result.split('\n').pop();
-      else if (s.status === 'done') line2 = `${STAGE_DID[i]} em ${fmtDur(s.dur)}`;
-      else if (s.status === 'failed') line2 = s.by ? `${s.by}: reprovou` : `Reprovou em ${fmtDur(s.dur)}`;
-      const meta = [s.attempts > 1 ? (s.key === 'build' ? `retrabalho ${s.attempts - 1}` : `${s.attempts}ª tentativa`) : null, s.skill && isFocus ? `skill ${s.skill}` : null].filter(Boolean).join(' · ');
-      fillCard(st.label.card, [
-        ['n', label],
-        ['s', isFocus ? line2 : null],
-        ['m', isFocus ? meta : null],
-      ]);
-      st.label.obj.position.y = NODE_Y + (isFocus && i % 2 ? 4.3 : 2.0);
-      st.label.card.className = `fcard stage ${s.status} ${s.agentStatus || ''} ${isFocus ? 'focus' : 'quiet'} ${selected && s.agentId === selected ? 'sel' : ''}`;
-      // activity slabs: newest on top
-      const steps = s.steps || [];
-      st.slabs.forEach((slab, k) => {
-        const step = steps[steps.length - MAX_SLABS + k] || null;
-        slab.visible = !!step;
-        if (step) {
-          const g = iconGeometry(iconFor(stepCat(step)));
-          if (slab.geometry !== g) slab.geometry = g;
-          slab.material.color.copy(slabColor(step));
-          slab.material.opacity = 0.35 + 0.65 * ((k + 1) / MAX_SLABS);
-        }
-      });
-    });
-
-    // git endpoint
-    const ship = run?.stages[3];
-    const shipped = ship?.status === 'done';
-    fillCard(row.gitLabel.card, [
-      ['n', 'Git (repositório)'],
-      ['s', shipped ? 'Entregue' : run?.status === 'blocked' ? 'Aguardando correção' : isFocus ? 'Aguardando DevOps' : null],
-      ['m', isFocus && flow.completed ? `${flow.completed} entrega${flow.completed > 1 ? 's' : ''} nesta sessão` : null],
-    ]);
-    row.gitLabel.card.className = `fcard git ${shipped ? 'done' : 'pending'} ${isFocus ? 'focus' : 'quiet'}`;
-
-    // rework arc
-    const reworks = run?.reworks || 0;
-    const testFailed = run?.stages[2].status === 'failed';
-    row.arc.visible = row.arcHead.visible = reworks > 0 || testFailed;
-    row.arcLabel.obj.visible = row.arc.visible && isFocus;
-    fillCard(row.arcLabel.card, [['n', testFailed ? (run.stages[1].status === 'active' ? 'Retrabalho em andamento' : `${run.stages[2].by || 'QA'}: reprovou`) : `Retrabalho ×${reworks}`]]);
-    row.arcLabel.card.className = `fcard rework ${testFailed ? 'hot' : ''}`;
-
-    // packet target
-    const idx = run ? (run.current === 'complete' ? 5 : Math.max(0, STAGE_KEYS.indexOf(run.current)) + 1) : 0;
-    row.targetU = row.nodeU[idx];
-    row.packetIdx = idx;
-
-    // other agents near the orchestrator
-    const others = flow.others.map((id) => agentsById.get(id)).filter(Boolean);
-    while (row.otherMeshes.length > others.length) {
-      const m = row.otherMeshes.pop();
-      row.group.remove(m);
-      m.material.dispose();
-    }
-    while (row.otherMeshes.length < others.length) {
-      const m = new THREE.Mesh(geo.other, new THREE.MeshStandardMaterial({ roughness: 0.4, emissiveIntensity: 0.5 }));
-      row.group.add(m);
-      pickables.push(m);
-      row.otherMeshes.push(m);
-    }
-    others.forEach((a, k) => {
-      const m = row.otherMeshes[k];
-      m.userData.pick = { kind: 'agent', id: a.id };
-      m.userData.status = a.status;
-      m.position.set(NODE_X[0] - 1.2 + (k % 5) * 0.6, -0.15, 1.6 + Math.floor(k / 5) * 0.6);
-    });
-  }
-
-  function setProject(detail) {
-    const flows = detail ? detail.flows.slice(0, MAX_ROWS) : [];
-    const agentsById = new Map((detail?.agents || []).map((a) => [a.id, a]));
-    const keep = new Set(flows.map((f) => f.sid));
-    for (const [sid, r] of rows) if (!keep.has(sid) && !r.dying) r.dying = performance.now();
-    if (!focused || !keep.has(focused)) focused = flows[0]?.sid || null;
-    const projectChanged = detail?.id !== currentProject;
-    if (projectChanged) {
-      for (const r of rows.values()) disposeRow(r);
-      rows.clear();
-      currentProject = detail?.id || null;
-      selected = null;
-    }
-    flows.forEach((f, i) => {
-      let r = rows.get(f.sid);
-      if (!r) {
-        r = makeRow(f);
-        rows.set(f.sid, r);
-      }
-      r.dying = 0;
-      r.zTarget = -i * ROW_GAP;
-      if (projectChanged) r.z = r.zTarget;
-      updateRow(r, f, agentsById);
-    });
-    if (projectChanged || flows.length !== lastRowCount) frame(flows.length);
-    lastRowCount = flows.length;
-  }
-  let currentProject = null;
-  let lastRowCount = -1;
-  let visible = true;
-
-  function select(id) {
-    selected = id;
-  }
-  function focusRow(sid) {
-    focused = sid;
-  }
-
-  // ------------------------------------------------------------ camera
-  let fly = null;
-  let rightInset = 0;
-  // Fit the whole flow (x from -17 to 17 plus labels) in the visible width, left of the drawer.
-  function fitDistance(n) {
-    const { clientWidth: w, clientHeight: h } = host;
-    const visibleW = Math.max(200, w - (w > 900 ? rightInset : 0));
-    const aspect = visibleW / Math.max(h, 1);
-    const vfov = THREE.MathUtils.degToRad(camera.fov);
-    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
-    const halfW = 18.6;
-    const depth = (Math.max(1, n) - 1) * ROW_GAP;
-    // the front row sits closer to the camera than the target, so it needs the extra margin
-    const dW = halfW / Math.tan(hfov / 2) + depth * 0.5 * 0.71;
-    const dH = (depth * 0.55 + 6) / Math.tan(vfov / 2);
-    return Math.max(dW, dH, 20);
-  }
-  function frame(n) {
-    const depth = Math.max(1, n) - 1;
-    const target = new THREE.Vector3(0, 0.8, -depth * ROW_GAP * 0.5);
-    const dist = fitDistance(n);
-    const pos = new THREE.Vector3(0, dist * 0.7, target.z + dist * 0.71);
-    if (reduceMotion) {
-      camera.position.copy(pos);
-      controls.target.copy(target);
-      return;
-    }
-    fly = { from: camera.position.clone(), fromT: controls.target.clone(), pos, target, t0: performance.now() };
-  }
-  function recenter() {
-    frame(lastRowCount);
-  }
-  camera.position.set(0, 16, 22);
-
-  // ------------------------------------------------------------ picking
-  const ray = new THREE.Raycaster();
-  const mouse = new THREE.Vector2();
-  let down = null;
-  renderer.domElement.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
-  renderer.domElement.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
-    const hit = pick(e);
-    if (!hit) return onSelect?.(null);
-    const p = hit.object.userData.pick;
-    if (p.sid) onFocusRow?.(p.sid);
-    if (p.kind === 'main') onSelect?.(p.sid);
-    else if (p.kind === 'stage') onSelect?.({ sid: p.sid, key: p.key });
-    else if (p.kind === 'agent') onSelect?.(p.id);
+  const world = createWorld(host, {
+    paint,
+    pick,
+    onClick(p) {
+      if (!p) return onSelect?.(null);
+      if (p.sid) onFocusRow?.(p.sid);
+      if (p.kind === 'main') onSelect?.(p.sid);
+      else if (p.kind === 'stage') onSelect?.({ sid: p.sid, key: p.key });
+      else onSelect?.(p.id);
+    },
+    onLayout(why) {
+      if (why === 'zoom') userZoom = true;
+      frame(why !== 'zoom');
+    },
   });
-  renderer.domElement.addEventListener('pointermove', (e) => {
-    renderer.domElement.style.cursor = pick(e) ? 'pointer' : '';
-  });
-  function pick(e) {
-    const r = renderer.domElement.getBoundingClientRect();
-    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(mouse, camera);
-    return ray.intersectObjects(pickables, false).find((h) => h.object.userData.pick);
+
+  // ---------------------------------------------------------------- data
+  const stopOf = (run) => {
+    if (!run) return 0;
+    if (run.current === 'complete') return GIT;
+    // between two stages the work has not entered the next one yet
+    if (run.current === 'build' && run.stages[1].status === 'pending') return stopAt('gate');
+    return Math.max(0, stopAt(run.current));
+  };
+  const mine = () => (now?.tone || '').includes('you');
+
+  /** Tiles from one place to another; going back from the keep uses the rework path. */
+  function route(from, to) {
+    if (to >= from) return TRAIL.slice(STOP[from] + 1, STOP[to] + 1);
+    const [build, test] = [stopAt('build'), stopAt('test')];
+    if (from >= test && to === build) return [...line(SPOTS[from].x + (from > test ? 1 : -1), 15, BACK_X, 15), ...BACK.slice(1), ...line(BACK_X + 1, 6, SPOTS[build].x, 6)];
+    return TRAIL.slice(STOP[to], STOP[from]).reverse();
+  }
+  function send(row, stop) {
+    if (row.stop === stop) return;
+    if (calm) (row.pos = { ...SPOTS[stop] }), (row.queue = []);
+    else row.queue.push(...route(row.stop, stop));
+    row.stop = stop;
   }
 
-  // ------------------------------------------------------------ loop
-  function resize() {
-    const { clientWidth: w, clientHeight: h } = host;
-    renderer.setSize(w, h);
-    labelRenderer.setSize(w, h);
-    camera.aspect = w / Math.max(h, 1);
-    if (rightInset && w > 900) camera.setViewOffset(w, h, rightInset / 2, 0, w, h);
-    else camera.clearViewOffset();
-    camera.updateProjectionMatrix();
-  }
-  function setInset(px) {
-    if (px === rightInset) return;
-    rightInset = px;
-    resize();
-    frame(lastRowCount);
-  }
-  new ResizeObserver(resize).observe(host);
-  resize();
-
-  const clock = new THREE.Clock();
-  let simT = 0;
-  function loop() {
-    requestAnimationFrame(loop);
-    if (document.hidden || !visible) return;
-    const dt = Math.min(clock.getDelta(), 0.1);
-    if (!reduceMotion) simT += dt;
-    const t = simT;
-    const k = 1 - Math.exp(-dt * 4);
-
-    if (fly) {
-      const u = Math.min(1, (performance.now() - fly.t0) / 1000);
-      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-      camera.position.lerpVectors(fly.from, fly.pos, e);
-      controls.target.lerpVectors(fly.fromT, fly.target, e);
-      if (u >= 1) fly = null;
-    }
-
-    const now = performance.now();
-    for (const [sid, r] of rows) {
-      // enter / leave
-      if (r.dying) {
-        const u = (now - r.dying) / 600;
-        r.group.scale.setScalar(Math.max(0.01, 1 - u));
-        if (u >= 1) {
-          disposeRow(r);
-          rows.delete(sid);
-          continue;
-        }
-      } else {
-        const s = r.group.scale.x;
-        r.group.scale.setScalar(s + (1 - s) * Math.min(1, k * 1.5));
+  function setProject(d, { state = null } = {}) {
+    now = state;
+    const changed = d?.id !== detail?.id || d?.flows[0]?.sid !== detail?.flows[0]?.sid;
+    detail = d;
+    if (changed) rows.clear(), (selected = null), (userZoom = false);
+    const flows = (d?.flows || []).slice(0, MAX_ROWS);
+    if (!flows.some((f) => f.sid === focused)) focused = flows[0]?.sid || null;
+    for (const sid of rows.keys()) if (!flows.some((f) => f.sid === sid)) rows.delete(sid);
+    flows.forEach((flow, i) => {
+      const stop = stopOf(flow.run);
+      if (!rows.has(flow.sid)) {
+        const start = calm ? stop : Math.max(0, stop - 1);
+        rows.set(flow.sid, { stop: start, pos: { x: SPOTS[start].x, y: SPOTS[start].y }, queue: [] });
       }
-      r.z += (r.zTarget - r.z) * k;
-      r.group.position.z = r.z;
-      const isFocus = focused === sid;
-      const run = r.data.run;
+      const row = rows.get(flow.sid);
+      Object.assign(row, { flow, top: i * BLOCK });
+      send(row, stop);
+    });
+    drawMap();
+    drawLabels();
+    const framed = `${d?.id}:${flows[0]?.sid}:${flows.length}`;
+    if (framed !== shape) frame(true);
+    shape = framed;
+  }
 
-      // origin
-      const ost = r.data.status;
-      const oc = ost === 'waiting' ? pal.waiting : ost === 'running' ? pal.running : ost === 'thinking' ? pal.thinking : pal.idle;
-      r.origin.material.color.copy(oc);
-      r.origin.material.emissive.copy(oc).multiplyScalar(['idle', 'done', 'ended', 'stale'].includes(ost) ? 0.12 : 0.5);
-      r.originHalo.material.color.copy(oc);
-      r.originHalo.material.opacity = (ost === 'waiting' && !reduceMotion ? 0.35 + 0.35 * Math.sin(t * 4) : 0.3) * (light ? 0.6 : 1);
-      r.originPad.material.opacity = isFocus ? 0.95 : 0.6;
+  const reworked = (run) => !!run && (run.reworks > 0 || run.stages[2].status === 'failed');
 
-      // conveyor segments: a segment lights once the station it leads to has started
-      r.segs.forEach((seg, i) => {
-        const nextStage = i < 4 ? run?.stages[i] : run?.stages[3];
-        const lit = i < 4 ? nextStage && nextStage.status !== 'pending' : nextStage?.status === 'done';
-        const failedSeg = i === 3 && run?.stages[2].status === 'failed';
-        const c = failedSeg ? pal.error : lit ? pal.thinking : pal.idle;
-        seg.material.color.copy(c);
-        seg.material.emissive = seg.material.emissive || new THREE.Color();
-        seg.material.emissive.copy(c).multiplyScalar(lit ? 0.35 : 0);
-        seg.material.opacity = lit ? 0.95 : isFocus ? 0.45 : 0.3;
+  function drawMap() {
+    const path = new Set();
+    const todo = new Set();
+    const clear = new Set();
+    for (const { flow, top, stop } of rows.values()) {
+      TRAIL.forEach((p, i) => {
+        path.add(tileKey(p.x, p.y + top));
+        if (i > STOP[stop]) todo.add(tileKey(p.x, p.y + top));
       });
+      if (reworked(flow.run)) for (const p of BACK) path.add(tileKey(p.x, p.y + top));
+      for (let x = 0; x < COLS; x++) for (let y = 0; y < BLOCK - 1; y++) clear.add(tileKey(x, y + top));
+    }
+    world.setMap({ path, todo, clear, biome: hashText(detail?.name || detail?.id || '') % BIOMES.length, seed: hashText(detail?.id || ''), w: COLS * T, h: Math.max(1, rows.size) * BLOCK * T - T });
+  }
 
-      // particles flow from the session to the current station
-      const uMax = r.nodeU[r.packetIdx ?? 0];
-      r.particles.forEach((p) => {
-        const has = uMax > 0.001 && !reduceMotion && run && run.status !== 'complete';
-        p.visible = has;
-        if (!has) return;
-        const u = ((p.userData.offset + t * 0.12) % 1) * uMax;
-        p.position.copy(r.curve.getPointAt(u));
-        p.material.color.copy(pal.running);
-        p.material.opacity = 0.35 + 0.65 * (u / uMax);
+  function drawLabels() {
+    const list = [];
+    for (const { flow, top, stop } of rows.values()) {
+      const run = flow.run;
+      const here = flow.sid === focused ? SPOTS[stop].key : null;
+      const card = (i, cls, parts, at) => {
+        const c = el('div', `fcard ${cls}`);
+        for (const [k, v] of parts) if (v) c.append(el('div', k, v));
+        list.push({ el: c, above: true, x: SPOTS[i].x * T + 8, y: (SPOTS[i].y + top - 3) * T - 4, ...at });
+      };
+      const task = run ? `${run.task || 'Pipeline'}${flow.runs > 1 ? ` · execução ${flow.runs}` : ''}` : 'Sem pipeline';
+      card(0, flow.status, [['n', 'Seu pedido'], ['s', task]]);
+      STAGE_KEYS.forEach((key, i) => {
+        const s = run ? run.stages[i] : { status: 'pending', attempts: 0 };
+        let text = STAGE_JOB[i];
+        if (s.status === 'active') text = s.step || 'Em andamento';
+        else if (s.status === 'done') text = key === 'ship' && s.result ? s.result.split('\n').pop() : [STAGE_DID[i], fmtDur(s.dur)].filter(Boolean).join(' em ');
+        else if (s.status === 'failed') text = s.by ? `${s.by}: reprovou` : ['Reprovou', fmtDur(s.dur)].filter(Boolean).join(' em ');
+        else if (s.status === 'stale') text = 'Sem atividade';
+        const meta = [s.attempts > 1 ? (key === 'build' ? `retrabalho ${s.attempts - 1}` : `${s.attempts}ª tentativa`) : null, s.skill ? `skill ${s.skill}` : null].filter(Boolean).join(' · ');
+        const on = here === key;
+        card(stopAt(key), `${s.status} ${s.agentStatus || ''} ${on ? `now ${mine() ? 'you' : ''}` : ''} ${selected && s.agentId === selected ? 'sel' : ''}`, [['tag', on ? `Agora: etapa ${i + 1} de 4` : null], ['n', s.label || LABELS[i]], ['s', text], ['m', meta]]);
       });
-
-      // stations
-      r.stations.forEach((st, i) => {
-        const s = st.data || { status: 'pending' };
-        const c = stageColor(s);
-        const quiet = s.status === 'pending';
-        st.mat.color.copy(c);
-        st.mat.emissive.copy(c).multiplyScalar(quiet ? 0.05 : s.status === 'active' ? 0.55 : 0.3);
-        st.mat.opacity = quiet ? 0.45 : 1;
-        st.halo.material.color.copy(c);
-        let ho = quiet ? 0 : s.status === 'active' ? 0.6 : 0.25;
-        if (!reduceMotion && s.status === 'active') {
-          ho = s.agentStatus === 'waiting' ? 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 4)) : 0.45 + 0.15 * Math.sin(t * 3 + i);
-          st.body.rotation.y += dt * (s.agentStatus === 'running' ? 1.6 : 0.6);
-          st.body.position.y = NODE_Y + 0.35 + Math.sin(t * 2.2 + i) * 0.08;
-        } else if (!reduceMotion) st.body.rotation.y += dt * 0.1;
-        if (selected && s.agentId === selected) ho = Math.max(ho, 0.85);
-        st.halo.material.opacity = ho * (light ? 0.6 : 1);
-        st.ring.visible = s.status === 'active';
-        st.ring.material.color.copy(c);
-        if (!reduceMotion) st.ring.rotation.z += dt * 1.8;
-        st.pad.material.opacity = isFocus ? 0.95 : 0.6;
-      });
-
-      // git
+      const approved = run && run.stages[1].status !== 'pending';
+      const wait = here === 'gate';
+      card(0, wait ? `now ${mine() ? 'you' : ''}` : approved ? 'done' : 'pending', [['tag', wait && mine() ? 'Sua vez' : null], ['n', approved ? 'Você aprovou' : 'Você aprova o plano'], ['s', wait && mine() ? 'Responda no chat' : null]], { above: !!approved, x: GATE_X * T + 8, y: approved ? (SPOTS[1].y + top) * T - 12 : (SPOTS[1].y + top + 2) * T + 4 });
       const shipped = run?.stages[3].status === 'done';
-      r.gitMat.color.copy(shipped ? pal.thinking : pal.idle);
-      r.gitMat.emissive.copy(shipped ? pal.thinking : pal.idle).multiplyScalar(shipped ? 0.4 : 0.05);
+      card(GIT, shipped ? 'now you soft' : 'pending', [['tag', shipped ? 'Agora é com você' : null], ['n', shipped ? 'Faça o merge' : 'Git: você faz o merge'], ['s', shipped ? 'PR aberto' : run?.status === 'blocked' ? 'Aguardando correção' : 'Aguardando DevOps'], ['m', flow.completed ? `${flow.completed} entrega${flow.completed > 1 ? 's' : ''} nesta sessão` : null]]);
+      if (reworked(run)) {
+        const failed = run.stages[2].status === 'failed';
+        const text = !failed ? `Retrabalho ×${run.reworks}` : run.stages[1].status === 'active' ? 'Retrabalho em andamento' : `${run.stages[2].by || 'QA'}: reprovou`;
+        card(2, `rework ${failed ? 'failed' : ''}`, [['n', text]], { above: false, x: 12 * T, y: (top + 8.2) * T });
+      }
+    }
+    world.setLabels(list);
+    if (now) world.say(now.title, now.text, now.meta, now.tone);
+    else world.say(null);
+  }
 
-      // rework path
-      const hot = run?.stages[2].status === 'failed';
-      for (const d of r.arcDots) d.visible = r.arc.visible && hot && !reduceMotion;
-      if (r.arc.visible) {
-        const c = hot ? pal.error : pal.waiting;
-        r.arcMat.color.copy(c);
-        r.arcMat.opacity = hot ? 0.95 : 0.45;
-        r.arcHead.material.color.copy(c);
-        r.arcHead.material.opacity = r.arcMat.opacity;
-        if (hot && !reduceMotion)
-          for (const d of r.arcDots) {
-            d.position.copy(r.arcCurve.getPointAt((d.userData.offset + t * 0.35) % 1));
-            d.material.color.copy(pal.error);
+  // ---------------------------------------------------------------- picking
+  function pick(mx, my) {
+    const x = Math.floor(mx / T);
+    const y = Math.floor(my / T);
+    for (const [sid, { flow, top }] of rows) {
+      const i = SPOTS.findIndex((s) => Math.abs(x - s.x) <= 1 && y - top >= s.y - 3 && y - top <= s.y + 1);
+      if (i === 0) {
+        if (y - top === SPOTS[0].y + 1) {
+          const id = flow.others[x - SPOTS[0].x + 1];
+          if (id) return { kind: 'agent', id, tile: [x, y] };
+        }
+        return { kind: 'main', sid, tile: [SPOTS[0].x - 1, top + SPOTS[0].y - 3, 3, 3] };
+      }
+      if (stageOf(SPOTS[i] || {}) >= 0) return { kind: 'stage', sid, key: SPOTS[i].key, tile: [SPOTS[i].x - 1, top + SPOTS[i].y - 3, 3, 3] };
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------- drawing
+  function paint({ g, t, dt, hover }) {
+    const beat = Math.floor(t * 4) % 2;
+    for (const row of rows.values()) {
+      const { flow, top } = row;
+      const run = flow.run;
+      const here = SPOTS[row.stop].key;
+      const tint = mine() ? 'm' : 'y';
+      SPOTS.forEach((spot, i) => {
+        if (spot.key === 'gate') {
+          const y = (spot.y + top) * T - 8;
+          g.drawImage(gate(!!run && run.stages[1].status !== 'pending'), GATE_X * T, y);
+          if (here === 'gate') {
+            halo(g, GATE_X * T + 1, y, 14, 32, t, tint);
+            if (mine()) g.drawImage(sprite('alert'), GATE_X * T + 6, y - 14 - beat * 2);
           }
+          return;
+        }
+        const k = stageOf(spot);
+        const s = k >= 0 ? run?.stages[k] : null;
+        const status = i === 0 ? 'done' : i === GIT ? (run?.stages[3].status === 'done' ? 'done' : 'pending') : s?.status || 'pending';
+        const x = (spot.x - 1) * T;
+        const y = (spot.y + top - 3) * T;
+        const lit = status === 'done' || (status === 'active' && (beat || calm));
+        g.drawImage(place(spot.key, status === 'pending' ? 'dim' : lit ? 'on' : 'off'), x, y);
+        if (status === 'active' && spot.key === 'build')
+          for (let k = 0; k < 3; k++) {
+            const u = (t * 0.6 + k / 3) % 1;
+            g.fillStyle = `rgba(240,240,248,${0.8 - u * 0.8})`;
+            g.fillRect(x + 34 + Math.round(Math.sin(u * 6) * 2), y - Math.round(u * 14), 4, 4);
+          }
+        if (here === spot.key && i > 0) halo(g, x - 1, y - 1, 50, 50, t, i === GIT ? 'm' : tint);
+        if (k >= 0 && (status === 'done' || status === 'failed')) flag(g, x + 45, y + 22, status === 'done' ? 'g' : 'r', beat);
+        if (!s) return;
+        // who works here and the last things they did
+        const px = (spot.x - 2) * T;
+        const py = (spot.y + top + 1) * T;
+        if (status !== 'pending') {
+          shadow(g, px, py);
+          g.drawImage(sprite(spot.key, status === 'active' ? 1 + beat : 0), px, py);
+          if (s.agentStatus === 'waiting') g.drawImage(sprite('alert'), px + 6, py - 9 - beat);
+        }
+        (s.steps || []).slice(-4).forEach((st, k) => g.drawImage(sprite(st.st === 'error' || st.err ? 'error' : iconFor(st.cat || stepCategory(st.tool, st.step))), px + 18 + k * 14, py + 3));
+      });
+
+      flow.others.slice(0, 3).forEach((id, k) => {
+        const a = detail.agents.find((x) => x.id === id);
+        if (!a) return;
+        const x = (SPOTS[0].x - 1 + k) * T;
+        const y = (SPOTS[0].y + top + 1) * T;
+        shadow(g, x, y);
+        g.drawImage(sprite('agent', a.status === 'running' ? 1 + ((beat + k) % 2) : 0), x, y);
+      });
+      if (flow.status === 'waiting') g.drawImage(sprite('alert'), SPOTS[0].x * T + 6, (SPOTS[0].y + top - 3) * T - 2 + beat);
+
+      if (run?.stages[2].status === 'failed') for (const [k, y] of [8, 13].entries()) g.drawImage(sprite('slime'), BACK_X * T, (y + top) * T + Math.round(Math.sin(t * 5 + k * 2) * 2));
+
+      // the hero, with the task over the head
+      const next = row.queue[0];
+      if (next) {
+        const v = Math.max(5, row.queue.length) * dt;
+        const dx = next.x - row.pos.x;
+        const dy = next.y - row.pos.y;
+        if (Math.hypot(dx, dy) <= v) (row.pos = { ...next }), row.queue.shift();
+        else (row.pos.x += Math.sign(dx) * Math.min(v, Math.abs(dx))), (row.pos.y += Math.sign(dy) * Math.min(v, Math.abs(dy)));
       }
-
-      // packet travels along the conveyor to the current station
-      r.packetU += (r.targetU - r.packetU) * Math.min(1, dt * 1.6);
-      const pp = r.curve.getPointAt(Math.min(1, Math.max(0, r.packetU)));
-      const bob = reduceMotion ? 0 : Math.sin(t * 3) * 0.08;
-      r.packet.position.set(pp.x, pp.y + 0.55 + bob + (r.packetIdx > 0 && r.packetIdx < 5 ? 1.45 : 0.35), pp.z);
-      if (!reduceMotion) r.packet.rotation.set(0, t * 1.4, 0);
-      const pc = run?.status === 'blocked' ? pal.error : run?.status === 'complete' ? pal.thinking : pal.focus;
-      r.packet.material.color.copy(pc);
-      r.packet.material.emissive.copy(pc).multiplyScalar(0.7);
-      r.packet.visible = !!run;
-      r.packetHalo.visible = !!run;
-      r.packetHalo.position.copy(r.packet.position);
-      r.packetHalo.material.color.copy(pc);
-      r.packetHalo.material.opacity = light ? 0.4 : 0.7;
-
-      // other agents
-      for (const m of r.otherMeshes) {
-        const st = m.userData.status;
-        const c = st === 'running' ? pal.running : st === 'waiting' ? pal.waiting : st === 'error' ? pal.error : st === 'thinking' ? pal.thinking : pal.idle;
-        m.material.color.copy(c);
-        m.material.emissive.copy(c).multiplyScalar(0.4);
-      }
+      const hx = Math.round(row.pos.x * T);
+      const hy = Math.round((row.pos.y + top) * T) - 2;
+      shadow(g, hx, hy);
+      g.drawImage(sprite('hero', next ? 1 + (Math.floor(t * 8) % 2) : 0), hx, hy);
+      if (run && run.status !== 'complete') g.drawImage(sprite('parcel'), hx + 4, hy - 8 + (next ? 0 : beat));
     }
-
-    controls.update();
-    renderer.render(scene, camera);
-    labelRenderer.render(scene, camera);
+    if (hover) brackets(g, ...hover.tile);
   }
-  applyTheme();
-  loop();
-
-  function setVisible(v) {
-    visible = v;
-    host.hidden = !v;
-    if (v) {
-      resize();
-      frame(lastRowCount);
-    }
+  function flag(g, x, y, color, beat) {
+    g.fillStyle = COLORS.k;
+    g.fillRect(x, y, 1, 26);
+    g.fillRect(x + 1, y, 10, 8);
+    g.fillStyle = COLORS[color];
+    g.fillRect(x + 1, y + 1, 9 - beat, 6);
   }
 
-  return { setProject, select, focusRow, setInset, recenter, setVisible };
+  // ---------------------------------------------------------------- camera
+  function frame(now) {
+    if (!rows.size) return;
+    const h = BLOCK * T - T;
+    const row = rows.get(focused);
+    if (!userZoom) {
+      const r = world.ratio();
+      const area = world.area();
+      let z = Math.round(5 * r);
+      // a slightly tall map may scroll; a cut one on the sides would hide places
+      const min = Math.max(1, Math.ceil(1.6 * r)); // below this the names cover each other: scroll instead
+      while (z > min && (COLS * T * z > area.w * r || h * z > area.h * r * 1.12)) z--;
+      world.setZoom(z);
+    }
+    const fits = COLS * T * world.scale() <= world.area().w;
+    const at = SPOTS[row?.stop || 0];
+    const top = (row?.top || 0) * T;
+    world.lookAt(fits ? (COLS * T) / 2 : at.x * T + 8, top + (fits ? h / 2 : (at.y - 2) * T), now);
+  }
+
+  return {
+    setProject,
+    select(id) {
+      selected = id;
+      drawLabels();
+    },
+    focusRow(sid) {
+      focused = sid;
+      drawLabels();
+    },
+    setInset: world.setInset,
+    recenter() {
+      userZoom = false;
+      frame(false);
+    },
+    setVisible: world.setVisible,
+  };
 }
 
 return { createScene };
-})();
-const { createHistoryScene } = (() => {
-// 3D history of one chat: a serpentine conveyor where time runs along the path.
-// Each prompt is a gate, each tool call a cube on the belt (colored by kind), and each
-// subagent a branch off the belt; pipeline stages use the station shapes of the flow view.
-
-
-
-
-
-
-
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const ROW_W = 28;
-const ROW_GAP = 7;
-const GAP = { turn: 2.4, tool: 0.82, agent: 3.4 };
-const MAX_ITEMS = 1500;
-const STAGE_LABEL = { plan: 'Tech Lead', build: 'Engenheiro', test: 'QA', ship: 'DevOps' };
-const STAGE_DONE = { plan: 'planejou a tarefa', build: 'escreveu o código', test: 'testou o resultado', ship: 'enviou para o GitHub' };
-const STAGE_DOING = { plan: 'planejando', build: 'escrevendo o código', test: 'testando', ship: 'enviando para o GitHub' };
-
-function glowTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.25, 'rgba(255,255,255,0.45)');
-  grd.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-const el = (tag, cls, text) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text != null) e.textContent = text;
-  return e;
-};
-
-// arc-length position s → point on the serpentine
-function posAt(s) {
-  const row = Math.floor(s / ROW_W);
-  const local = s - row * ROW_W;
-  const x = row % 2 === 0 ? -ROW_W / 2 + local : ROW_W / 2 - local;
-  return new THREE.Vector3(x, 0, -row * ROW_GAP);
-}
-
-function createHistoryScene(host, { onSelectTurn, onHover } = {}) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  host.appendChild(renderer.domElement);
-  const labelRenderer = new CSS2DRenderer();
-  Object.assign(labelRenderer.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
-  host.appendChild(labelRenderer.domElement);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 600);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.minDistance = 6;
-  controls.maxDistance = 160;
-  controls.maxPolarAngle = 1.45;
-  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.0);
-  sun.position.set(-10, 20, 12);
-  scene.add(sun);
-  const glow = glowTexture();
-
-  let pal = {};
-  let light = false;
-  function readPalette() {
-    const keys = ['sky', 'panel', 'ink', 'ink-2', 'ink-3', 'running', 'thinking', 'waiting', 'error', 'idle', 'focus', 'c-read', 'c-search', 'c-edit', 'c-write', 'c-exec', 'c-web', 'c-skill', 'c-task', 'c-mcp', 'c-agent'];
-    pal = Object.fromEntries(keys.map((k) => [k, new THREE.Color(css('--' + k))]));
-    light = pal.sky.getHSL({}).l > 0.5;
-    scene.background = pal.sky;
-    scene.fog = new THREE.Fog(pal.sky, 70, 220);
-  }
-  readPalette();
-  const catColor = (cat, err) => (err ? pal.error : pal['c-' + cat] || pal['ink-2']);
-
-  const geo = {
-    tool: new THREE.BoxGeometry(0.32, 0.32, 0.32),
-    mini: new THREE.BoxGeometry(0.16, 0.16, 0.16),
-    gate: new THREE.TorusGeometry(0.62, 0.09, 10, 40),
-    gateCore: new THREE.SphereGeometry(0.22, 18, 12),
-    plan: new THREE.OctahedronGeometry(0.42, 0),
-    build: new THREE.BoxGeometry(0.58, 0.58, 0.58),
-    test: new THREE.TorusGeometry(0.34, 0.1, 10, 32),
-    ship: new THREE.ConeGeometry(0.34, 0.8, 6),
-    agent: new THREE.SphereGeometry(0.3, 18, 12),
-    pad: new THREE.CylinderGeometry(0.75, 0.85, 0.12, 6),
-  };
-
-  let root = null; // THREE.Group for the current chat
-  let model = null; // layout data
-  let selectedTurn = null;
-  let live = false;
-  let visible = true;
-
-  function clear() {
-    if (!root) return;
-    scene.remove(root);
-    root.traverse((o) => {
-      if (o.isCSS2DObject) o.element.remove();
-      if (o.material) o.material.dispose?.();
-      if (o.geometry && !Object.values(geo).includes(o.geometry)) o.geometry.dispose();
-    });
-    root = null;
-    model = null;
-  }
-
-  function label(cls, parts) {
-    const holder = el('div');
-    const card = el('div', 'fcard ' + cls);
-    for (const [c, t] of parts) if (t) card.appendChild(el('div', c, t));
-    holder.appendChild(card);
-    const o = new CSS2DObject(holder);
-    o.center.set(0.5, 1);
-    return { o, card };
-  }
-
-  /** Lay out a parsed history ({ meta, turns }) and build the meshes. */
-  function setHistory(h, { isLive = false } = {}) {
-    const sameChat = model && h && model.id === h.meta.id;
-    const prevCount = model?.count;
-    clear();
-    live = isLive;
-    if (!h) return;
-    readPalette();
-    root = new THREE.Group();
-    scene.add(root);
-
-    // flatten turns → positioned items; keep only the newest MAX_ITEMS tool calls
-    let budget = MAX_ITEMS;
-    const turns = h.turns;
-    const keepFrom = (() => {
-      let n = 0;
-      for (let i = turns.length - 1; i >= 0; i--) {
-        n += turns[i].items.length;
-        if (n > budget) return i + 1;
-      }
-      return 0;
-    })();
-    const items = [];
-    let s = 0.5;
-    for (let ti = keepFrom; ti < turns.length; ti++) {
-      const turn = turns[ti];
-      items.push({ kind: 'turn', turn, s });
-      s += GAP.turn * 0.7;
-      for (const it of turn.items) {
-        // avoid placing an item on the U-turn: push to next row start
-        const room = ROW_W - (s % ROW_W);
-        if (room < 0.6) s += room + 0.4;
-        items.push({ kind: it.kind, ref: it.ref, turn, s });
-        s += it.kind === 'agent' ? GAP.agent : GAP.tool;
-      }
-      s += GAP.turn * 0.3;
-    }
-    const length = Math.max(s, 4);
-    const rows = Math.floor(length / ROW_W) + 1;
-
-    // conveyor: straight segments + U-turns
-    const beltMat = new THREE.MeshStandardMaterial({ color: pal['ink-3'], roughness: 0.6, transparent: true, opacity: light ? 0.55 : 0.45 });
-    for (let r = 0; r < rows; r++) {
-      const segLen = Math.min(ROW_W, length - r * ROW_W);
-      if (segLen <= 0) break;
-      const a = posAt(r * ROW_W);
-      const b = posAt(r * ROW_W + segLen - 0.001);
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a.clone().setY(-0.12), b.clone().setY(-0.12)), 8, 0.06, 6, false), beltMat);
-      root.add(tube);
-      if (r < rows - 1 && segLen >= ROW_W - 0.01) {
-        const end = posAt(r * ROW_W + ROW_W - 0.001);
-        const side = r % 2 === 0 ? 1 : -1;
-        const pts = [];
-        for (let k = 0; k <= 16; k++) {
-          const ang = (k / 16) * Math.PI;
-          pts.push(new THREE.Vector3(end.x + side * Math.sin(ang) * (ROW_GAP / 2), -0.12, end.z - ROW_GAP / 2 + Math.cos(ang) * (ROW_GAP / 2)));
-        }
-        root.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.06, 6, false), beltMat));
-      }
-    }
-    // faint floor under the whole path
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(ROW_W + 10, rows * ROW_GAP + 6),
-      new THREE.MeshBasicMaterial({ color: pal.panel, transparent: true, opacity: light ? 0.55 : 0.35 })
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, -0.5, -((rows - 1) * ROW_GAP) / 2);
-    root.add(floor);
-
-    // tools: one instanced mesh per icon (document, magnifier, pencil, terminal, globe…)
-    const toolItems = items.filter((i) => i.kind === 'tool');
-    const byIcon = new Map();
-    for (const it of toolItems) {
-      const key = iconFor(it.ref.cat);
-      if (!byIcon.has(key)) byIcon.set(key, []);
-      byIcon.get(key).push(it);
-    }
-    const toolMeshes = [];
-    const m4 = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const one = new THREE.Vector3(1.2, 1.2, 1.2);
-    for (const [key, list] of byIcon) {
-      const mesh = new THREE.InstancedMesh(iconGeometry(key), iconMaterial(), list.length);
-      list.forEach((it, k) => {
-        const p = posAt(it.s);
-        m4.compose(new THREE.Vector3(p.x, 0.2, p.z), q, one);
-        mesh.setMatrixAt(k, m4);
-        mesh.setColorAt(k, catColor(it.ref.cat, it.ref.err));
-      });
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-      mesh.userData.items = list;
-      root.add(mesh);
-      toolMeshes.push(mesh);
-    }
-
-    // your messages: speech bubbles
-    const gates = [];
-    const turnItems = items.filter((i) => i.kind === 'turn');
-    for (const it of turnItems) {
-      const p = posAt(it.s);
-      const g = new THREE.Group();
-      g.position.copy(p);
-      const bubble = new THREE.Mesh(iconGeometry('prompt'), iconMaterial({ color: pal.focus, emissive: pal.focus, emissiveIntensity: 0.25 }));
-      bubble.position.y = 0.75;
-      bubble.scale.setScalar(1.45);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, color: pal.focus, opacity: 0 }));
-      halo.scale.setScalar(2.8);
-      halo.position.y = 0.75;
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), new THREE.MeshBasicMaterial({ color: pal.focus, transparent: true, opacity: 0.6 }));
-      stem.position.y = 0.2;
-      g.add(stem, bubble, halo);
-      bubble.userData.pick = { kind: 'turn', turn: it.turn };
-      root.add(g);
-      gates.push({ g, bubble, halo, it });
-    }
-
-    // helper agents: a branch off the belt toward the camera, robot or pipeline-stage icon
-    const agents = [];
-    for (const it of items.filter((i) => i.kind === 'agent')) {
-      const a = it.ref;
-      const p = posAt(it.s);
-      const node = new THREE.Vector3(p.x, 0.55, p.z + 2.2);
-      const color = a.verdict === 'fail' || a.err ? pal.error : a.stage ? (a.end || !a.live ? pal.thinking : pal.running) : pal['c-agent'];
-      const arm = new THREE.Mesh(
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p.clone().setY(-0.12), new THREE.Vector3(p.x, -0.12, p.z + 1.2), node.clone().setY(-0.12)]), 10, 0.04, 6, false),
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.7 })
-      );
-      root.add(arm);
-      const pad = new THREE.Mesh(geo.pad, new THREE.MeshStandardMaterial({ color: pal.panel, roughness: 0.8, transparent: true, opacity: 0.9 }));
-      pad.position.set(node.x, -0.42, node.z);
-      root.add(pad);
-      const shape = new THREE.Mesh(iconGeometry(a.stage || 'agent'), iconMaterial({ color, emissive: color, emissiveIntensity: 0.18 }));
-      shape.position.copy(node);
-      shape.scale.setScalar(1.7);
-      shape.userData.pick = { kind: 'agent', agent: a, turn: it.turn };
-      root.add(shape);
-      // what this agent did, as small icons in front of it
-      const n = Math.min(a.tools.length, 10);
-      for (let k = 0; k < n; k++) {
-        const tl = a.tools[a.tools.length - n + k];
-        const c = new THREE.Mesh(iconGeometry(iconFor(tl.cat)), iconMaterial({ color: catColor(tl.cat, tl.err) }));
-        c.scale.setScalar(0.5);
-        c.position.set(node.x + (k - (n - 1) / 2) * 0.3, -0.2, node.z + 1.0);
-        root.add(c);
-      }
-      const doing = !a.end && a.live;
-      const support = supportLabel(a.type);
-      const title = support || (a.stage ? STAGE_LABEL[a.stage] : agentLabel(a.type));
-      const sub = a.stage ? (a.verdict === 'fail' ? 'reprovou: volta para o Engenheiro' : a.verdict === 'pass' ? 'aprovou o resultado' : support ? (doing ? 'trabalhando' : 'terminou') : doing ? STAGE_DOING[a.stage] : STAGE_DONE[a.stage]) : clip(a.desc || 'agente ajudante', 34);
-      const lab = label(`stage ${a.verdict === 'fail' ? 'failed' : doing ? 'active' : 'done'} quiet`, [['n', title], ['m', sub]]);
-      // alternate heights so neighbouring agent cards don't cover each other
-      lab.o.position.set(node.x, node.y + (agents.length % 2 ? 2.35 : 1.05), node.z);
-      root.add(lab.o);
-      agents.push({ shape, it, lab });
-    }
-
-    // labels: first prompt, last prompt and the selected one (others on hover)
-    const turnLabel = label('origin focus hist', []);
-    root.add(turnLabel.o);
-    const nowLabel = label('stage active quiet', [['n', 'agora']]);
-    root.add(nowLabel.o);
-    nowLabel.o.visible = false;
-    const tail = posAt(length - 0.3);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 18, 12), new THREE.MeshStandardMaterial({ color: pal.running, emissive: pal.running, emissiveIntensity: 0.8 }));
-    head.position.set(tail.x, 0.12, tail.z);
-    head.visible = isLive;
-    root.add(head);
-    nowLabel.o.position.set(tail.x, 0.9, tail.z);
-    nowLabel.o.visible = isLive;
-
-    model = { id: h.meta.id, items, gates, agents, toolMeshes, turnLabel, head, length, rows, count: items.length, firstTurn: keepFrom };
-    const pickables = [...toolMeshes, ...gates.map((g) => g.bubble), ...agents.map((a) => a.shape)];
-    model.pickables = pickables;
-    if (selectedTurn != null && !turnItems.some((x) => x.turn.n === selectedTurn)) selectedTurn = null;
-    applySelection();
-    if (!sameChat) frame();
-    else if (prevCount !== model.count && isLive) {
-      /* keep the camera where the user left it while the chat grows */
-    }
-  }
-
-  function applySelection() {
-    if (!model) return;
-    const sel = selectedTurn ?? model.gates[model.gates.length - 1]?.it.turn.n;
-    for (const g of model.gates) {
-      const on = g.it.turn.n === sel;
-      g.halo.material.opacity = on ? (light ? 0.5 : 0.8) : 0;
-      g.g.scale.setScalar(on ? 1.25 : 1);
-    }
-    const gate = model.gates.find((g) => g.it.turn.n === sel);
-    const tl = model.turnLabel;
-    tl.card.replaceChildren();
-    if (gate) {
-      const t = gate.it.turn;
-      tl.card.appendChild(el('div', 'n', t.prompt ? `Seu pedido nº ${t.n + 1}` : 'Começo do chat'));
-      tl.card.appendChild(el('div', 't', t.prompt ? t.prompt.slice(0, 90) : 'O Claude trabalhou antes do primeiro pedido'));
-      const n = t.tools.length;
-      tl.card.appendChild(el('div', 'm', `${n ? `O Claude fez ${n} ${n === 1 ? 'ação' : 'ações'}` : t.agents.length ? 'O Claude' : 'Só respondeu, sem usar ferramentas'}${t.agents.length ? ` ${n ? 'e ' : ''}chamou ${t.agents.length} ${t.agents.length > 1 ? 'agentes' : 'agente'}` : ''}`));
-      tl.o.position.set(gate.g.position.x, 1.55, gate.g.position.z);
-      tl.o.visible = true;
-    } else tl.o.visible = false;
-  }
-
-  function selectTurn(n) {
-    selectedTurn = n;
-    applySelection();
-  }
-
-  // ------------------------------------------------------------ camera
-  let fly = null;
-  let rightInset = 0;
-  function frame() {
-    if (!model) return;
-    const { clientWidth: w, clientHeight: h } = host;
-    const visibleW = Math.max(200, w - (w > 900 ? rightInset : 0));
-    const aspect = visibleW / Math.max(h, 1);
-    const vfov = THREE.MathUtils.degToRad(camera.fov);
-    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
-    // bounds of what was actually drawn (short chats only use part of the first row)
-    let minX = Infinity, maxX = -Infinity;
-    for (const it of model.items) {
-      const p = posAt(it.s);
-      minX = Math.min(minX, p.x);
-      maxX = Math.max(maxX, p.x);
-    }
-    if (!Number.isFinite(minX)) (minX = -2), (maxX = 2);
-    if (model.rows > 1) (minX = -ROW_W / 2), (maxX = ROW_W / 2);
-    const halfW = Math.max(9, (maxX - minX) / 2 + 3);
-    const depth = (model.rows - 1) * ROW_GAP + 4;
-    const dW = halfW / Math.tan(hfov / 2) + depth * 0.35;
-    const dH = (depth * 0.6 + 4) / Math.tan(vfov / 2);
-    const dist = Math.max(dW, dH, 12);
-    const target = new THREE.Vector3((minX + maxX) / 2, 0, -((model.rows - 1) * ROW_GAP) / 2 + 1);
-    const pos = new THREE.Vector3(target.x, dist * 0.72, target.z + dist * 0.69);
-    if (reduceMotion) {
-      camera.position.copy(pos);
-      controls.target.copy(target);
-      return;
-    }
-    fly = { from: camera.position.clone(), fromT: controls.target.clone(), pos, target, t0: performance.now() };
-  }
-  camera.position.set(0, 20, 22);
-
-  // ------------------------------------------------------------ picking + hover
-  const ray = new THREE.Raycaster();
-  const mouse = new THREE.Vector2();
-  let down = null;
-  function pick(e) {
-    if (!model) return null;
-    const r = renderer.domElement.getBoundingClientRect();
-    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(mouse, camera);
-    const hit = ray.intersectObjects(model.pickables, false)[0];
-    if (!hit) return null;
-    if (hit.object.isInstancedMesh) {
-      const it = hit.object.userData.items[hit.instanceId];
-      return it ? { kind: 'tool', tool: it.ref, turn: it.turn } : null;
-    }
-    return hit.object.userData.pick;
-  }
-  renderer.domElement.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
-  renderer.domElement.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
-    const p = pick(e);
-    if (p?.turn) onSelectTurn?.(p.turn.n, p);
-  });
-  renderer.domElement.addEventListener('pointermove', (e) => {
-    const p = pick(e);
-    renderer.domElement.style.cursor = p ? 'pointer' : '';
-    const r = host.getBoundingClientRect();
-    onHover?.(p, { x: e.clientX - r.left, y: e.clientY - r.top });
-  });
-  renderer.domElement.addEventListener('pointerleave', () => onHover?.(null));
-
-  // ------------------------------------------------------------ loop
-  function resize() {
-    const { clientWidth: w, clientHeight: h } = host;
-    renderer.setSize(w, h);
-    labelRenderer.setSize(w, h);
-    camera.aspect = w / Math.max(h, 1);
-    if (rightInset && w > 900) camera.setViewOffset(w, h, rightInset / 2, 0, w, h);
-    else camera.clearViewOffset();
-    camera.updateProjectionMatrix();
-  }
-  function setInset(px) {
-    if (px === rightInset) return;
-    rightInset = px;
-    resize();
-    frame();
-  }
-  new ResizeObserver(resize).observe(host);
-  resize();
-
-  const retheme = () => {
-    readPalette();
-    if (model) {
-      // rebuild colors cheaply by re-running layout with the same data
-      const h = lastData;
-      if (h) setHistory(h, { isLive: live });
-    }
-  };
-  let lastData = null;
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
-  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-  const clock = new THREE.Clock();
-  let simT = 0;
-  function loop() {
-    requestAnimationFrame(loop);
-    if (document.hidden || !visible) return;
-    const dt = Math.min(clock.getDelta(), 0.1);
-    if (!reduceMotion) simT += dt;
-    if (fly) {
-      const u = Math.min(1, (performance.now() - fly.t0) / 1000);
-      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-      camera.position.lerpVectors(fly.from, fly.pos, e);
-      controls.target.lerpVectors(fly.fromT, fly.target, e);
-      if (u >= 1) fly = null;
-    }
-    if (model && !reduceMotion) {
-      const sel = selectedTurn ?? model.gates[model.gates.length - 1]?.it.turn.n;
-      for (const g of model.gates) g.bubble.position.y = 0.75 + (g.it.turn.n === sel ? Math.sin(simT * 2.5) * 0.08 : 0);
-      if (model.head.visible) model.head.scale.setScalar(1 + 0.25 * Math.sin(simT * 5));
-      for (const a of model.agents) if (!a.it.ref.end && live) a.shape.rotation.y = Math.sin(simT * 2) * 0.5;
-    }
-    controls.update();
-    renderer.render(scene, camera);
-    labelRenderer.render(scene, camera);
-  }
-  loop();
-
-  return {
-    setHistory(h, opts) {
-      lastData = h;
-      setHistory(h, opts);
-    },
-    selectTurn,
-    setInset,
-    recenter: frame,
-    setVisible(v) {
-      visible = v;
-      host.hidden = !v;
-      if (v) resize();
-    },
-  };
-}
-
-return { createHistoryScene };
 })();
 
 
@@ -3269,7 +3025,7 @@ const turnActions = (t) => t.tools.length + t.agents.reduce((n, a) => n + (a.too
 const VERDICT_PT = { pass: 'Aprovou', fail: 'Reprovou' };
 const verdictBy = (s) => `${s.by || 'QA'}: ${VERDICT_PT[s.verdict].toLowerCase()}`;
 // short badge for the chat list, by chatStatus()
-const BADGE = { waiting: ['waiting', 'esperando você'], working: ['running', 'trabalhando'], blocked: ['error', 'barrado no QA'], error: ['error', 'terminou com erro'], shipped: ['thinking', 'entregue no Git'] };
+const BADGE = { waiting: ['waiting', 'sua vez'], working: ['running', 'trabalhando'], blocked: ['error', 'sua vez: barrado no QA'], error: ['error', 'terminou com erro'], shipped: ['thinking', 'entregue no Git'] };
 const iconEl = (key, cls = '') => {
   const s = document.createElement('span');
   s.className = `ic c-${key} ${cls}`;
@@ -3486,12 +3242,10 @@ function visibleChats() {
 
 function chatStages(c) {
   if (!c.pipeline) return null;
-  const st = STAGES.map((s) => (c.stages?.includes(s.key) ? 'done' : 'pending'));
-  if (c.live) {
-    const last = st.lastIndexOf('done');
-    if (last >= 0 && last < 3) st[last] = 'active';
-  }
-  return st;
+  if (c.pipelineStatus === 'complete') return STAGES.map(() => 'done');
+  const at = STAGES.findIndex((s) => s.key === c.stageNow);
+  const here = c.pipelineStatus === 'blocked' && !c.live ? 'failed' : c.live && !c.needsApproval ? 'active' : 'done';
+  return STAGES.map((_, i) => (i < at ? 'done' : i === at ? here : 'pending'));
 }
 
 function renderList() {
@@ -3549,7 +3303,7 @@ function renderList() {
         const st = chatStages(c);
         if (st) parts.push(pipeBar(st, true));
         if (c.live && c.step) parts.push(el('div', 'step', c.step));
-        const b = button('chat', () => selectChat(c.id), ...parts);
+        const b = button(`chat ${chatStatus(c)}`, () => selectChat(c.id), ...parts);
         b.dataset.cid = c.id;
         b.setAttribute('aria-current', String(c.id === ui.chatId));
         ul.append(item(b));
@@ -3562,10 +3316,23 @@ function renderList() {
 }
 
 // ------------------------------------------------------------------ detail
+/** Where the chat is right now, for the hero's label and the dialogue box: whose turn it is and what is going on. */
+function stateOf(d) {
+  const listed = ui.chats.find((c) => c.id === d.meta.id);
+  const flow = d.pipeline?.flows?.find((f) => f.run);
+  const run = flow?.run || null;
+  const busy = d.status ? ['running', 'thinking'].includes(d.status) : !!(d.live || listed?.live);
+  const turn = userTurn({ run, status: d.status, step: listed?.step, busy });
+  const i = run ? STAGES.findIndex((s) => s.key === run.current) : -1;
+  const stage = i >= 0 ? `Etapa ${i + 1} de 4: ${STAGES[i].label}` : null;
+  if (turn) return { tone: turn.kind === 'merge' ? 'you soft' : 'you', label: 'Sua vez!', title: `Sua vez: ${turn.title}`, text: turn.text, meta: run?.task };
+  if (busy) return { tone: 'busy', label: 'Trabalhando agora', title: stage || 'Trabalhando agora', text: (run && run.stages[i]?.step) || listed?.step || 'O Claude está trabalhando', meta: 'Você não precisa fazer nada agora' };
+  return { tone: 'end', label: 'Fim', title: 'Conversa encerrada', text: d.meta.lastPrompt || d.meta.title, meta: 'Nada pendente. Clique numa placa para ver um pedido.' };
+}
 function sigOf(d) {
   if (!d) return '';
   const last = d.turns[d.turns.length - 1];
-  return [d.meta.id, d.turns.length, d.meta.tools, last?.items.length, last?.end, d.live, JSON.stringify(d.pipeline?.flows?.[0]?.run?.stages?.map((s) => s.status + s.step) || '')].join('|');
+  return [d.meta.id, d.status, JSON.stringify(stateOf(d)), d.turns.length, d.meta.tools, last?.items.length, last?.end, d.live, JSON.stringify(d.pipeline?.flows?.[0]?.run?.stages?.map((s) => s.status + s.step) || '')].join('|');
 }
 function setDetail(d) {
   if (!d || d.meta?.id !== ui.chatId) return;
@@ -3573,8 +3340,9 @@ function setDetail(d) {
   if (sig === ui.detailSig) return;
   ui.detailSig = sig;
   ui.detail = d;
-  history.setHistory(d, { isLive: !!d.live });
-  if (d.pipeline) pipeline.setProject(d.pipeline);
+  const state = stateOf(d);
+  history.setHistory(d, { isLive: !!d.live, state });
+  if (d.pipeline) pipeline.setProject(d.pipeline, { state });
   if (ui.view === 'pipeline' && !hasPipeline()) setView('history');
   renderStage();
 }
@@ -3594,6 +3362,7 @@ async function selectChat(id) {
 function selectTurn(n) {
   ui.turn = n;
   history.selectTurn(n);
+  if (n == null) history.recenter();
   renderStage();
   const li = document.querySelector(`[data-turn="${n}"]`);
   li?.scrollIntoView({ block: 'nearest' });
@@ -3648,7 +3417,7 @@ function renderHistoryDrawer(d) {
   head.append(
     el('h3', null, 'O que aconteceu neste chat'),
     el('p', null, `Você fez ${plural(m.prompts, 'pedido', 'pedidos')} e o Claude realizou ${plural(d.turns.reduce((n, t) => n + turnActions(t), 0), 'ação', 'ações')} para atender${m.agents ? `, com a ajuda de ${plural(m.agents, 'agente', 'agentes')}` : ''}.`),
-    el('p', 'how', 'Na cena 3D, cada balão é um pedido seu. Os ícones que vêm depois mostram, em ordem, o que o Claude fez: ler um arquivo, editar, rodar um comando, pesquisar na web… Os robôs são agentes que ele chamou para ajudar. Clique num pedido para ver tudo o que aconteceu nele.'),
+    el('p', 'how', 'No mapa, cada placa é um pedido seu. Os itens na trilha mostram, em ordem, o que o Claude fez: ler um arquivo, editar, rodar um comando, pesquisar na web… As pessoas fora da trilha são agentes que ele chamou para ajudar. Clique numa placa para ver tudo o que aconteceu nele.'),
   );
   if (m.skills?.length) head.append(el('p', 'skills', `Skills (manuais de instruções) consultadas: ${m.skills.join(', ')}`));
   const ol = el('ol', 'turns');
@@ -3686,7 +3455,7 @@ function turnDetail(t) {
     for (const a of t.agents) {
       const st = a.verdict === 'fail' || a.err ? 'error' : a.end ? 'done' : 'running';
       const b = el('div', `agent-row ${st}`);
-      b.append(iconEl(a.stage || 'agent'), el('span', 'n', agentName(a)), el('span', 's', a.desc || ''));
+      b.append(iconEl(lookOf(a)), el('span', 'n', agentName(a)), el('span', 's', a.desc || ''));
       if (a.verdict) b.append(el('span', 's ' + a.verdict, VERDICT_PT[a.verdict]));
       else if (a.err) b.append(el('span', 's fail', `Deu erro: ${a.err}`));
       else if (a.result) b.append(el('span', 's', a.result));
@@ -3753,8 +3522,8 @@ function renderPipelineDrawer(det) {
   }
   head.append(
     el('h3', null, 'Pipeline de entrega'),
-    el('p', null, 'Seu pedido passa por 4 estações: na primeira, o risco é medido e o plano é escrito para você aprovar; depois o Engenheiro escreve o código; na terceira, ele é testado, revisado e testado de novo com a base atual; por fim, o DevOps envia para o Git.'),
-    el('p', 'how', 'Se algo for reprovado na terceira estação, o trabalho volta para o Engenheiro corrigir e é testado de novo. Clique numa etapa para ver o que ela fez.'),
+    el('p', null, 'Seu pedido passa por 4 lugares: na torre do Tech Lead, o risco é medido e o plano é escrito para você aprovar; na forja, o Engenheiro escreve o código; no castelo do QA, ele é testado, revisado e testado de novo com a base atual; no porto, o DevOps envia para o Git.'),
+    el('p', 'how', 'Se algo for reprovado no castelo, o trabalho volta para o Engenheiro corrigir e é testado de novo. Clique num lugar para ver o que ela fez.'),
   );
   for (const f of det.flows) {
     if (!f.run) continue;
@@ -3771,12 +3540,20 @@ function renderPipelineDrawer(det) {
       if (s.key === 'test' && s.verdict) b.append(el('span', 's ' + s.verdict, verdictBy(s)));
       if (s.key === 'ship' && s.status === 'done' && s.result) b.append(el('span', 's', s.result.split('\n').pop()));
       ol.append(item(b));
+      if (s.key === 'plan') ol.append(yourStep('Você aprova o plano', f.run.stages[1].status !== 'pending' ? 'done' : s.status === 'done' ? 'now' : 'pending'));
+      if (s.key === 'ship') ol.append(yourStep('Você faz o merge', s.status === 'done' ? 'now' : 'pending'));
     }
     box.append(ol);
     if (f.run.reworks) box.append(el('p', 'hint', `O trabalho voltou para o Engenheiro corrigir ${f.run.reworks === 1 ? '1 vez' : `${f.run.reworks} vezes`}.`));
     if (f.runs > 1) box.append(el('p', 'hint', `Este chat passou pelo pipeline ${f.runs} vezes; a cena mostra a última.`));
     body.append(box);
   }
+}
+/** A step of the pipeline that depends on the user. */
+function yourStep(name, status) {
+  const row = el('li', `your-step ${status}`);
+  row.append(iconEl('hero'), el('span', 'n', name), el('span', 'm', { done: 'Feito', now: 'Sua vez', pending: 'Depois' }[status]));
+  return row;
 }
 function agentTimeline(a) {
   const dl = el('dl', 'facts');
@@ -3821,7 +3598,7 @@ function renderFooter() {
   box.replaceChildren();
   if (r && r.total) {
     const avg = r.injected ? Math.round(r.tokens / r.injected) : 0;
-    box.append(document.createTextNode('Roteador de skills: '), el('strong', null, `${r.injected} de ${r.total}`), document.createTextNode(` prompts com skill, ~${avg} tokens por sugestão`));
+    box.append(document.createTextNode('Roteador de skills: '), el('strong', null, `${r.injected} de ${r.total}`), document.createTextNode(` prompts com skill, cerca de ${avg} tokens por sugestão`));
   }
 }
 
@@ -3852,13 +3629,15 @@ function render() {
       const first = groupChats(visibleChats(), ui.group)[0]?.chats[0];
       if (first) selectChat(first.id);
     }
+    const yours = ui.chats.filter((c) => chatStatus(c) === 'waiting').length;
+    document.title = `${yours ? `(${yours}) ` : ''}Agent Fleet`;
     renderList();
     renderStage();
     renderFooter();
   });
 }
 
-// ------------------------------------------------------------------ legends (same icons as the 3D scene)
+// ------------------------------------------------------------------ legends (same sprites as the map)
 function fillLegends() {
   const add = (box, key, text, cls = '') => {
     const sp = el('span', cls);
@@ -3871,13 +3650,19 @@ function fillLegends() {
   for (const [k, t] of [['plan', 'Tech Lead planeja'], ['build', 'Engenheiro programa'], ['test', 'QA testa'], ['ship', 'DevOps envia'], ['git', 'Git']]) add(lp, k, t);
   const sep = el('span', 'sep');
   lp.append(sep);
-  for (const [c, t] of [['idle', 'aguardando'], ['running', 'trabalhando'], ['thinking', 'concluído'], ['error', 'reprovado']]) {
+  for (const [c, t] of [['idle', 'falta'], ['running', 'agora'], ['thinking', 'concluído'], ['waiting', 'sua vez'], ['error', 'reprovado']]) {
     const sp = el('span');
     sp.append(el('i', `dot ${c}`), document.createTextNode(t));
     lp.append(sp);
   }
 }
 fillLegends();
+// the dialogue box sits right above the legend, however many lines the legend needs
+const legendSize = new ResizeObserver(() => {
+  const h = Math.max(...[...document.querySelectorAll('.legend')].map((l) => l.offsetHeight));
+  if (h) document.documentElement.style.setProperty('--legend-h', `${h}px`);
+});
+for (const l of document.querySelectorAll('.legend')) legendSize.observe(l);
 
 // ------------------------------------------------------------------ controls
 $('#filter').addEventListener('input', (e) => {
@@ -3897,7 +3682,7 @@ $('#show').addEventListener('change', (e) => {
   renderList();
 });
 for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => setView(b.dataset.view));
-$('#recenter').addEventListener('click', () => (ui.view === 'pipeline' ? pipeline.recenter() : history.recenter()));
+$('#recenter').addEventListener('click', () => (ui.view === 'pipeline' ? pipeline.recenter() : selectTurn(null)));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (ui.view === 'pipeline' && ui.sel) selectStage(null);

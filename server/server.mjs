@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Agent Fleet local server: tails ~/.agent-fleet/events.jsonl, keeps live state, serves the 3D UI + SSE.
+// Agent Fleet local server: tails ~/.agent-fleet/events.jsonl, keeps live state, serves the UI + SSE.
 // Usage: node server/server.mjs [--port 4317] [--demo] [--open]
 import http from 'node:http';
 import { createReadStream, readFileSync, existsSync, statSync, openSync, readSync, closeSync, writeFileSync, mkdirSync } from 'node:fs';

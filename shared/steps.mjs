@@ -8,7 +8,7 @@ export const clip = (s, n = 70) => {
 const base = (p) => String(p || '').split(/[/\\]/).pop();
 const skillDir = (p) => (String(p || '').match(/([^/\\]+)[/\\]SKILL\.md$/) || [])[1] || null;
 
-/** What kind of action a tool call is. Drives the 3D icon, the color and the label. */
+/** What kind of action a tool call is. Drives the item on the map, the color and the label. */
 export function category(tool = '', input = {}) {
   input = input || {};
   if (tool === 'Skill' || (tool === 'Read' && skillDir(input.file_path))) return 'skill';

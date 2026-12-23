@@ -1,5 +1,5 @@
 // Isomorphic reader for Claude Code session transcripts (~/.claude/projects/<proj>/<session>.jsonl).
-// Turns a transcript into: meta (for the chat list), turns (for the 3D history) and hook-shaped
+// Turns a transcript into: meta (for the chat list), turns (for the history map) and hook-shaped
 // events (fed to the fleet reducer to rebuild the pipeline view of sessions that never ran our hooks).
 import { clip, summarize, skillOf, category } from './steps.mjs';
 import { stageOf, verdictOf, baseMoved, createState, apply, projectDetail } from './fleet-core.mjs';
@@ -227,13 +227,16 @@ export function outcomeOf(turns) {
   const lastErrors = last ? last.tools.filter((x) => x.err).length + last.agents.filter((a) => a.err).length : 0;
   const staged = turns.flatMap((x) => x.agents).filter((a) => a.stage);
   let pipelineStatus = null;
+  let needsApproval = false;
+  const stageNow = staged.length ? staged[staged.length - 1].stage : null;
   if (staged.length) {
     const end = staged[staged.length - 1];
     if (end.stage === 'ship' && !end.err && !baseMoved(end.result)) pipelineStatus = 'complete';
     else if (end.stage === 'test' && end.verdict === 'fail') pipelineStatus = 'blocked';
     else pipelineStatus = 'partial';
+    needsApproval = end.stage === 'plan' && !!end.end && !end.err;
   }
-  return { pipelineStatus, lastErrors };
+  return { pipelineStatus, needsApproval, stageNow, lastErrors };
 }
 
 /** Rebuilds the hook event stream so the fleet reducer can show the pipeline of any session. */
@@ -386,7 +389,7 @@ export function filterChats(chats, { q = '', show = 'all' } = {}) {
 
 // Status groups, in the order they are listed (what needs you first).
 export const CHAT_STATUS = [
-  { key: 'waiting', label: 'Esperando sua resposta', hint: 'O Claude parou e está aguardando você' },
+  { key: 'waiting', label: 'Esperando sua resposta', hint: 'O Claude parou: responda ou aprove o plano' },
   { key: 'working', label: 'Trabalhando agora', hint: 'O Claude está executando neste momento' },
   { key: 'blocked', label: 'Barrado nos testes', hint: 'O QA reprovou e a entrega não foi para o Git' },
   { key: 'error', label: 'Terminou com erro', hint: 'O último pedido teve alguma ação que falhou' },
@@ -399,6 +402,8 @@ const STATUS_ORDER = Object.fromEntries(CHAT_STATUS.map((x, i) => [x.key, i]));
 export function chatStatus(c) {
   if (c.live && c.status === 'waiting') return 'waiting';
   if (c.live) return 'working';
+  // a plan waiting for approval; after a week it was most likely dropped
+  if (c.needsApproval && Date.now() - (c.updated || 0) < 7 * 86400000) return 'waiting';
   if (c.pipelineStatus === 'blocked') return 'blocked';
   if (c.lastErrors > 0 || c.status === 'error') return 'error';
   if (c.pipelineStatus === 'complete') return 'shipped';

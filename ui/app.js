@@ -1,10 +1,10 @@
 import { createScene } from './scene.js';
 import { createHistoryScene } from './scene-history.js';
-import { createState, apply, listProjects, projectDetail, startDemo, STAGES, supportLabel } from '../shared/fleet-core.mjs';
+import { createState, apply, listProjects, projectDetail, startDemo, STAGES, supportLabel, userTurn } from '../shared/fleet-core.mjs';
 import { parseTranscript, pipelineOf, historyFromLive, filterChats, groupChats, chatStatus, CHAT_STATUS, stepCategory } from '../shared/history-core.mjs';
 import { demoTranscripts } from '../shared/history-demo.mjs';
 import { KIND_PT, agentLabel } from '../shared/steps.mjs';
-import { icon2d } from './icons2d.js';
+import { icon2d, lookOf } from './pixel.js';
 
 const $ = (s) => document.querySelector(s);
 const STATUS_PT = {
@@ -35,7 +35,7 @@ const turnActions = (t) => t.tools.length + t.agents.reduce((n, a) => n + (a.too
 const VERDICT_PT = { pass: 'Aprovou', fail: 'Reprovou' };
 const verdictBy = (s) => `${s.by || 'QA'}: ${VERDICT_PT[s.verdict].toLowerCase()}`;
 // short badge for the chat list, by chatStatus()
-const BADGE = { waiting: ['waiting', 'esperando você'], working: ['running', 'trabalhando'], blocked: ['error', 'barrado no QA'], error: ['error', 'terminou com erro'], shipped: ['thinking', 'entregue no Git'] };
+const BADGE = { waiting: ['waiting', 'sua vez'], working: ['running', 'trabalhando'], blocked: ['error', 'sua vez: barrado no QA'], error: ['error', 'terminou com erro'], shipped: ['thinking', 'entregue no Git'] };
 const iconEl = (key, cls = '') => {
   const s = document.createElement('span');
   s.className = `ic c-${key} ${cls}`;
@@ -252,12 +252,10 @@ function visibleChats() {
 
 function chatStages(c) {
   if (!c.pipeline) return null;
-  const st = STAGES.map((s) => (c.stages?.includes(s.key) ? 'done' : 'pending'));
-  if (c.live) {
-    const last = st.lastIndexOf('done');
-    if (last >= 0 && last < 3) st[last] = 'active';
-  }
-  return st;
+  if (c.pipelineStatus === 'complete') return STAGES.map(() => 'done');
+  const at = STAGES.findIndex((s) => s.key === c.stageNow);
+  const here = c.pipelineStatus === 'blocked' && !c.live ? 'failed' : c.live && !c.needsApproval ? 'active' : 'done';
+  return STAGES.map((_, i) => (i < at ? 'done' : i === at ? here : 'pending'));
 }
 
 function renderList() {
@@ -315,7 +313,7 @@ function renderList() {
         const st = chatStages(c);
         if (st) parts.push(pipeBar(st, true));
         if (c.live && c.step) parts.push(el('div', 'step', c.step));
-        const b = button('chat', () => selectChat(c.id), ...parts);
+        const b = button(`chat ${chatStatus(c)}`, () => selectChat(c.id), ...parts);
         b.dataset.cid = c.id;
         b.setAttribute('aria-current', String(c.id === ui.chatId));
         ul.append(item(b));
@@ -328,10 +326,23 @@ function renderList() {
 }
 
 // ------------------------------------------------------------------ detail
+/** Where the chat is right now, for the hero's label and the dialogue box: whose turn it is and what is going on. */
+function stateOf(d) {
+  const listed = ui.chats.find((c) => c.id === d.meta.id);
+  const flow = d.pipeline?.flows?.find((f) => f.run);
+  const run = flow?.run || null;
+  const busy = d.status ? ['running', 'thinking'].includes(d.status) : !!(d.live || listed?.live);
+  const turn = userTurn({ run, status: d.status, step: listed?.step, busy });
+  const i = run ? STAGES.findIndex((s) => s.key === run.current) : -1;
+  const stage = i >= 0 ? `Etapa ${i + 1} de 4: ${STAGES[i].label}` : null;
+  if (turn) return { tone: turn.kind === 'merge' ? 'you soft' : 'you', label: 'Sua vez!', title: `Sua vez: ${turn.title}`, text: turn.text, meta: run?.task };
+  if (busy) return { tone: 'busy', label: 'Trabalhando agora', title: stage || 'Trabalhando agora', text: (run && run.stages[i]?.step) || listed?.step || 'O Claude está trabalhando', meta: 'Você não precisa fazer nada agora' };
+  return { tone: 'end', label: 'Fim', title: 'Conversa encerrada', text: d.meta.lastPrompt || d.meta.title, meta: 'Nada pendente. Clique numa placa para ver um pedido.' };
+}
 function sigOf(d) {
   if (!d) return '';
   const last = d.turns[d.turns.length - 1];
-  return [d.meta.id, d.turns.length, d.meta.tools, last?.items.length, last?.end, d.live, JSON.stringify(d.pipeline?.flows?.[0]?.run?.stages?.map((s) => s.status + s.step) || '')].join('|');
+  return [d.meta.id, d.status, JSON.stringify(stateOf(d)), d.turns.length, d.meta.tools, last?.items.length, last?.end, d.live, JSON.stringify(d.pipeline?.flows?.[0]?.run?.stages?.map((s) => s.status + s.step) || '')].join('|');
 }
 function setDetail(d) {
   if (!d || d.meta?.id !== ui.chatId) return;
@@ -339,8 +350,9 @@ function setDetail(d) {
   if (sig === ui.detailSig) return;
   ui.detailSig = sig;
   ui.detail = d;
-  history.setHistory(d, { isLive: !!d.live });
-  if (d.pipeline) pipeline.setProject(d.pipeline);
+  const state = stateOf(d);
+  history.setHistory(d, { isLive: !!d.live, state });
+  if (d.pipeline) pipeline.setProject(d.pipeline, { state });
   if (ui.view === 'pipeline' && !hasPipeline()) setView('history');
   renderStage();
 }
@@ -360,6 +372,7 @@ async function selectChat(id) {
 function selectTurn(n) {
   ui.turn = n;
   history.selectTurn(n);
+  if (n == null) history.recenter();
   renderStage();
   const li = document.querySelector(`[data-turn="${n}"]`);
   li?.scrollIntoView({ block: 'nearest' });
@@ -414,7 +427,7 @@ function renderHistoryDrawer(d) {
   head.append(
     el('h3', null, 'O que aconteceu neste chat'),
     el('p', null, `Você fez ${plural(m.prompts, 'pedido', 'pedidos')} e o Claude realizou ${plural(d.turns.reduce((n, t) => n + turnActions(t), 0), 'ação', 'ações')} para atender${m.agents ? `, com a ajuda de ${plural(m.agents, 'agente', 'agentes')}` : ''}.`),
-    el('p', 'how', 'Na cena 3D, cada balão é um pedido seu. Os ícones que vêm depois mostram, em ordem, o que o Claude fez: ler um arquivo, editar, rodar um comando, pesquisar na web… Os robôs são agentes que ele chamou para ajudar. Clique num pedido para ver tudo o que aconteceu nele.'),
+    el('p', 'how', 'No mapa, cada placa é um pedido seu. Os itens na trilha mostram, em ordem, o que o Claude fez: ler um arquivo, editar, rodar um comando, pesquisar na web… As pessoas fora da trilha são agentes que ele chamou para ajudar. Clique numa placa para ver tudo o que aconteceu nele.'),
   );
   if (m.skills?.length) head.append(el('p', 'skills', `Skills (manuais de instruções) consultadas: ${m.skills.join(', ')}`));
   const ol = el('ol', 'turns');
@@ -452,7 +465,7 @@ function turnDetail(t) {
     for (const a of t.agents) {
       const st = a.verdict === 'fail' || a.err ? 'error' : a.end ? 'done' : 'running';
       const b = el('div', `agent-row ${st}`);
-      b.append(iconEl(a.stage || 'agent'), el('span', 'n', agentName(a)), el('span', 's', a.desc || ''));
+      b.append(iconEl(lookOf(a)), el('span', 'n', agentName(a)), el('span', 's', a.desc || ''));
       if (a.verdict) b.append(el('span', 's ' + a.verdict, VERDICT_PT[a.verdict]));
       else if (a.err) b.append(el('span', 's fail', `Deu erro: ${a.err}`));
       else if (a.result) b.append(el('span', 's', a.result));
@@ -519,8 +532,8 @@ function renderPipelineDrawer(det) {
   }
   head.append(
     el('h3', null, 'Pipeline de entrega'),
-    el('p', null, 'Seu pedido passa por 4 estações: na primeira, o risco é medido e o plano é escrito para você aprovar; depois o Engenheiro escreve o código; na terceira, ele é testado, revisado e testado de novo com a base atual; por fim, o DevOps envia para o Git.'),
-    el('p', 'how', 'Se algo for reprovado na terceira estação, o trabalho volta para o Engenheiro corrigir e é testado de novo. Clique numa etapa para ver o que ela fez.'),
+    el('p', null, 'Seu pedido passa por 4 lugares: na torre do Tech Lead, o risco é medido e o plano é escrito para você aprovar; na forja, o Engenheiro escreve o código; no castelo do QA, ele é testado, revisado e testado de novo com a base atual; no porto, o DevOps envia para o Git.'),
+    el('p', 'how', 'Se algo for reprovado no castelo, o trabalho volta para o Engenheiro corrigir e é testado de novo. Clique num lugar para ver o que ela fez.'),
   );
   for (const f of det.flows) {
     if (!f.run) continue;
@@ -537,12 +550,20 @@ function renderPipelineDrawer(det) {
       if (s.key === 'test' && s.verdict) b.append(el('span', 's ' + s.verdict, verdictBy(s)));
       if (s.key === 'ship' && s.status === 'done' && s.result) b.append(el('span', 's', s.result.split('\n').pop()));
       ol.append(item(b));
+      if (s.key === 'plan') ol.append(yourStep('Você aprova o plano', f.run.stages[1].status !== 'pending' ? 'done' : s.status === 'done' ? 'now' : 'pending'));
+      if (s.key === 'ship') ol.append(yourStep('Você faz o merge', s.status === 'done' ? 'now' : 'pending'));
     }
     box.append(ol);
     if (f.run.reworks) box.append(el('p', 'hint', `O trabalho voltou para o Engenheiro corrigir ${f.run.reworks === 1 ? '1 vez' : `${f.run.reworks} vezes`}.`));
     if (f.runs > 1) box.append(el('p', 'hint', `Este chat passou pelo pipeline ${f.runs} vezes; a cena mostra a última.`));
     body.append(box);
   }
+}
+/** A step of the pipeline that depends on the user. */
+function yourStep(name, status) {
+  const row = el('li', `your-step ${status}`);
+  row.append(iconEl('hero'), el('span', 'n', name), el('span', 'm', { done: 'Feito', now: 'Sua vez', pending: 'Depois' }[status]));
+  return row;
 }
 function agentTimeline(a) {
   const dl = el('dl', 'facts');
@@ -587,7 +608,7 @@ function renderFooter() {
   box.replaceChildren();
   if (r && r.total) {
     const avg = r.injected ? Math.round(r.tokens / r.injected) : 0;
-    box.append(document.createTextNode('Roteador de skills: '), el('strong', null, `${r.injected} de ${r.total}`), document.createTextNode(` prompts com skill, ~${avg} tokens por sugestão`));
+    box.append(document.createTextNode('Roteador de skills: '), el('strong', null, `${r.injected} de ${r.total}`), document.createTextNode(` prompts com skill, cerca de ${avg} tokens por sugestão`));
   }
 }
 
@@ -618,13 +639,15 @@ function render() {
       const first = groupChats(visibleChats(), ui.group)[0]?.chats[0];
       if (first) selectChat(first.id);
     }
+    const yours = ui.chats.filter((c) => chatStatus(c) === 'waiting').length;
+    document.title = `${yours ? `(${yours}) ` : ''}Agent Fleet`;
     renderList();
     renderStage();
     renderFooter();
   });
 }
 
-// ------------------------------------------------------------------ legends (same icons as the 3D scene)
+// ------------------------------------------------------------------ legends (same sprites as the map)
 function fillLegends() {
   const add = (box, key, text, cls = '') => {
     const sp = el('span', cls);
@@ -637,13 +660,19 @@ function fillLegends() {
   for (const [k, t] of [['plan', 'Tech Lead planeja'], ['build', 'Engenheiro programa'], ['test', 'QA testa'], ['ship', 'DevOps envia'], ['git', 'Git']]) add(lp, k, t);
   const sep = el('span', 'sep');
   lp.append(sep);
-  for (const [c, t] of [['idle', 'aguardando'], ['running', 'trabalhando'], ['thinking', 'concluído'], ['error', 'reprovado']]) {
+  for (const [c, t] of [['idle', 'falta'], ['running', 'agora'], ['thinking', 'concluído'], ['waiting', 'sua vez'], ['error', 'reprovado']]) {
     const sp = el('span');
     sp.append(el('i', `dot ${c}`), document.createTextNode(t));
     lp.append(sp);
   }
 }
 fillLegends();
+// the dialogue box sits right above the legend, however many lines the legend needs
+const legendSize = new ResizeObserver(() => {
+  const h = Math.max(...[...document.querySelectorAll('.legend')].map((l) => l.offsetHeight));
+  if (h) document.documentElement.style.setProperty('--legend-h', `${h}px`);
+});
+for (const l of document.querySelectorAll('.legend')) legendSize.observe(l);
 
 // ------------------------------------------------------------------ controls
 $('#filter').addEventListener('input', (e) => {
@@ -663,7 +692,7 @@ $('#show').addEventListener('change', (e) => {
   renderList();
 });
 for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => setView(b.dataset.view));
-$('#recenter').addEventListener('click', () => (ui.view === 'pipeline' ? pipeline.recenter() : history.recenter()));
+$('#recenter').addEventListener('click', () => (ui.view === 'pipeline' ? pipeline.recenter() : selectTurn(null)));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (ui.view === 'pipeline' && ui.sel) selectStage(null);
