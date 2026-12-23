@@ -10,7 +10,7 @@
 ![Node 18+](https://img.shields.io/badge/node-%E2%89%A518-15304b)
 ![Zero dependências](https://img.shields.io/badge/depend%C3%AAncias-0-138a7d)
 ![94 skills](https://img.shields.io/badge/skills%20TLC-94-c98500)
-![Testes](https://img.shields.io/badge/testes-14%2F14-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.5.0-1b3a59)
+![Testes](https://img.shields.io/badge/testes-14%2F14-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.6.0-1b3a59)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-647d99)
 
 <img src="docs/media/demo.gif" alt="Dashboard: lista de chats à esquerda, o histórico do chat selecionado como uma esteira 3D com balões para os pedidos e ícones para cada ação, a visão do pipeline e o agrupamento por status" width="860" />
@@ -187,6 +187,8 @@ flowchart LR
 | **DevOps** | Só com QA aprovado: cria a branch, faz commit no padrão Conventional Commits, envia e abre o PR com `gh` | `gh-fix-ci` se o CI falhar depois | Nunca força push nem envia direto para `main` |
 
 O orquestrador passa só o caminho da pasta de uma etapa para a outra, nunca o relatório inteiro, para gastar menos tokens. O DevOps roda no modelo Haiku, que é mais barato, porque o trabalho dele é mecânico.
+
+Toda mensagem do pipeline para você termina com **Seu próximo passo**: a ação que depende de você naquele momento (decidir, aprovar, fazer o merge, liberar um acesso), com o link ou comando e o que ela destrava. Quando nada depende de você, a linha diz isso e o que está rodando.
 
 ## Como funciona
 

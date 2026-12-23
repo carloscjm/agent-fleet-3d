@@ -28,4 +28,4 @@ Inputs you receive: the pipeline folder path. Read `PLAN.md` for the goal and `Q
 
 ## Reply
 
-Reply in Portuguese with at most 6 lines: branch, commit hash and message, push result, and the PR link if one was opened.
+Reply in Portuguese with at most 6 lines: branch, commit hash and message, push result, and the PR link if one was opened. Then add one last line, `DEPENDE DO USUÁRIO: <action and link or command>`, with what only the user can do next (review and merge the PR, log in to `gh`, grant a permission), or `DEPENDE DO USUÁRIO: nada`.
