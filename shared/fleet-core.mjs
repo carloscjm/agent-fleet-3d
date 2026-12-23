@@ -202,6 +202,19 @@ export function effectiveStatus(a, now) {
 
 const LIVE = new Set(['running', 'thinking', 'waiting', 'error', 'ready']);
 
+const QUIET_MS = 5 * 60 * 1000;
+/** Subagents of a session that are working right now, oldest first. agents: any iterable of agents. */
+export function workingAgents(agents, sid, now = Date.now()) {
+  const all = [...agents];
+  const main = all.find((a) => a.id === sid);
+  // an interrupted agent never says it stopped: once the session is idle, silence means it is gone
+  const idle = main && ['idle', 'ended'].includes(main.status);
+  return all
+    .filter((a) => a.parent === sid && LIVE.has(effectiveStatus(a, now)) && !(idle && now - a.last > QUIET_MS))
+    .sort((x, y) => x.started - y.started)
+    .map(({ id, type, stage, status, step, task, tool, tools, started }) => ({ id, type, stage, status, step, task, tool, tools, started }));
+}
+
 // ---------------------------------------------------------------------------
 // Pipeline runs, derived from the stage subagents of each main session.
 function runsOf(pr, sid) {
@@ -432,6 +445,12 @@ export function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
     s.stage = { key, aid, at, tuid, ticks: 0, target: 5 + Math.floor(rand() * 5), open: null };
     s.phase = key;
     s.reworkPending = false;
+    // one project shows two agents working at the same time
+    if (key === 'build' && s.proj.id === 'demo-checkout') {
+      s.helper = `h${aid}`;
+      emit({ t, e: 'SubagentStart', sid: s.sid, proj: s.proj, aid: s.helper, at: 'Explore' });
+      emit({ t, e: 'PreToolUse', sid: s.sid, proj: s.proj, aid: s.helper, at: 'Explore', tool: 'Grep', step: 'Procurou "retryPolicy" no código', tuid: `x${aid}` });
+    }
   }
 
   function finishStage(s, t, fast = false) {
@@ -445,6 +464,8 @@ export function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
         emit({ t, e: 'PostToolUse', sid: s.sid, proj: s.proj, aid: st.aid, at: st.at, tool, tuid });
       }
     }
+    if (s.helper) emit({ t, e: 'SubagentStop', sid: s.sid, proj: s.proj, aid: s.helper, at: 'Explore', msg: '3 lugares encontrados' });
+    s.helper = null;
     let verdict = null;
     let msg = { plan: 'PLAN.md com 4 tarefas', build: 'Testes passando, IMPLEMENTATION.md escrito', ship: 'PR #42 aberto em feat/retry-idempotente' }[st.key];
     if (st.key === 'test') {

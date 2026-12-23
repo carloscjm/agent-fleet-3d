@@ -10,7 +10,7 @@
 ![Node 18+](https://img.shields.io/badge/node-%E2%89%A518-15304b)
 ![Zero dependências](https://img.shields.io/badge/depend%C3%AAncias-0-138a7d)
 ![94 skills](https://img.shields.io/badge/skills%20TLC-94-c98500)
-![Testes](https://img.shields.io/badge/testes-34%2F34-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.8.0-1b3a59)
+![Testes](https://img.shields.io/badge/testes-35%2F35-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.9.0-1b3a59)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-647d99)
 
 <img src="docs/media/demo.gif" alt="Dashboard: lista de chats à esquerda, o histórico do chat selecionado como uma trilha em pixel art, com placas para os pedidos e itens para cada ação, a visão do pipeline e o agrupamento por status" width="860" />
@@ -29,10 +29,12 @@ Um plugin do Claude Code com três partes que trabalham juntas:
 | --- | --- |
 | **Pipeline de agentes** | `/agent-fleet-3d:pipeline <tarefa>` mede o risco, escreve o plano, **para para você aprovar**, implementa, testa, revisa o diff, testa de novo com a base atual e abre o PR. Se algo for reprovado, a tarefa volta para o Engenheiro, até três vezes. |
 | **Histórico em pixel art** | À esquerda, **todos os chats do Claude Code salvos no computador**, inclusive os que nunca usaram o plugin, com busca, agrupamento por data, projeto ou **status** e filtros. Ao clicar num chat, o histórico dele vira uma trilha num mapa de jogo dos anos 80: cada pedido seu é uma placa, cada ação do Claude é um item no chão (livro para leitura, pena para edição, espada para comando, globo para web, cristal para skill…) e cada agente ajudante é um personagem fora da trilha. O herói fica onde o chat está agora; clicar num pedido só move a câmera. O painel da direita explica tudo em português simples. |
-| **Pipeline em pixel art** | Nos chats que rodaram o pipeline, o botão **Pipeline** mostra um mapa com a torre do Tech Lead, a forja do Engenheiro, o castelo do QA, o porto do DevOps e o baú do Git. O herói fica na etapa atual, que ganha a etiqueta **Agora: etapa 2 de 4**; a estrada já feita é colorida e a que falta é cinza. O que depende de você aparece em rosa, com **Sua vez**, e entre a torre e a forja há um portão que só abre quando você aprova o plano. O caminho de volta aparece quando algo é reprovado. Funciona ao vivo e também para chats antigos. |
+| **Pipeline em pixel art** | É a tela de entrada: o painel abre no pipeline em andamento, e cada chat clicado também abre no dele (chat que nunca rodou o pipeline abre no histórico). É um mapa com a torre do Tech Lead, a forja do Engenheiro, o castelo do QA, o porto do DevOps e o baú do Git. O herói fica na etapa atual, que ganha a etiqueta **Agora: etapa 2 de 4**; a estrada já feita é colorida e a que falta é cinza. O que depende de você aparece em rosa, com **Sua vez**, e entre a torre e a forja há um portão que só abre quando você aprova o plano. Os subagentes trabalhando agora aparecem grandes e se mexendo no mapa, com nome, ação atual e tempo correndo na caixa de baixo, e também na lista de chats. O caminho de volta aparece quando algo é reprovado. Funciona ao vivo e também para chats antigos. |
 | **Roteador de skills** | As 94 skills do [Tech Leads Club](https://agent-skills.techleads.club/skills/) ficam no plugin. Cada agente do pipeline usa as dele, e nos seus pedidos comuns um índice local escolhe a skill certa. Carregar o catálogo inteiro custaria cerca de 12.700 tokens por sessão; uma sugestão custa de 60 a 200, e nada quando nenhuma skill se aplica. |
 
 <img src="docs/media/sua-vez.png" alt="Pipeline parado no portão: estrada colorida até o Tech Lead, cinza daí em diante, e o aviso rosa Sua vez: aprove o plano" width="860" />
+
+<img src="docs/media/trabalhando-agora.png" alt="Subagente trabalhando agora: o QA grande e iluminado no mapa, com um cartão na caixa de baixo mostrando a ação e o tempo" width="860" />
 
 Tudo roda na sua máquina: o dashboard só aceita conexões do próprio computador (`127.0.0.1`), e nenhum chat sai dele.
 
@@ -159,6 +161,7 @@ O chat aparece no topo da lista. Use o botão **Pipeline** para ver o mapa da en
 | Estrada colorida e estrada cinza | O que já foi feito e o que falta |
 | Moldura piscando e etiqueta | A etapa atual. Amarela: o agente está trabalhando. Rosa: é a sua vez |
 | Portão | Fechado até você aprovar o plano |
+| Personagem grande, com luz no chão | Subagente trabalhando agora. Clique nele, ou no cartão da caixa de baixo, para ver o passo a passo |
 | Torre, forja, castelo e porto | Os lugares do Tech Lead, do Engenheiro, do QA e do DevOps |
 | Lugar escuro | A etapa ainda não começou; o cartão diz o que ela vai fazer ("Vai testar") |
 | Luz piscando e cartão amarelo | Etapa em andamento; o cartão mostra o passo atual |

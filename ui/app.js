@@ -1,6 +1,6 @@
 import { createScene } from './scene.js';
 import { createHistoryScene } from './scene-history.js';
-import { createState, apply, listProjects, projectDetail, startDemo, STAGES, supportLabel, userTurn } from '../shared/fleet-core.mjs';
+import { createState, apply, listProjects, projectDetail, startDemo, STAGES, supportLabel, userTurn, workingAgents } from '../shared/fleet-core.mjs';
 import { parseTranscript, pipelineOf, historyFromLive, filterChats, groupChats, chatStatus, CHAT_STATUS, stepCategory } from '../shared/history-core.mjs';
 import { demoTranscripts } from '../shared/history-demo.mjs';
 import { KIND_PT, agentLabel } from '../shared/steps.mjs';
@@ -88,7 +88,7 @@ const ui = {
   chatId: null,
   detail: null,
   detailSig: '',
-  view: 'history',
+  view: 'pipeline', // what is on screen; a chat that never ran the pipeline shows its history
   turn: null,
   sel: null, // pipeline selection: { type: 'agent', id } | { type: 'stage', sid, key }
   q: '',
@@ -223,7 +223,9 @@ function startLocalDemo() {
       const d = projectDetail(state, p.id, now);
       for (const f of d.flows) {
         const h = historyFromLive(d, f.sid);
-        if (h) live.push({ ...h.meta, live: f.status !== 'idle', status: f.status, step: f.step, _live: { pid: p.id } });
+        const crew = workingAgents(d.agents, f.sid, now);
+        const status = crew.length && f.status !== 'waiting' ? 'running' : f.status;
+        if (h) live.push({ ...h.meta, crew, live: status !== 'idle', status, step: f.step, _live: { pid: p.id } });
       }
     }
     ui.chats = [...live, ...parsed.map((p) => ({ ...p.meta, live: false }))];
@@ -242,7 +244,7 @@ function demoDetail(id) {
   if (!c?._live) return null;
   const d = projectDetail(demo.state, c._live.pid, now);
   const h = historyFromLive(d, id);
-  return h ? { ...h, pipeline: { ...d, flows: d.flows.filter((f) => f.sid === id) }, live: c.live, status: c.status } : null;
+  return h ? { ...h, pipeline: { ...d, flows: d.flows.filter((f) => f.sid === id) }, crew: c.crew, live: c.live, status: c.status } : null;
 }
 
 // ------------------------------------------------------------------ list
@@ -312,7 +314,8 @@ function renderList() {
         const parts = [row, meta];
         const st = chatStages(c);
         if (st) parts.push(pipeBar(st, true));
-        if (c.live && c.step) parts.push(el('div', 'step', c.step));
+        if (c.crew?.length) parts.push(crewRows(c.crew));
+        else if (c.live && c.step) parts.push(el('div', 'step', c.step));
         const b = button(`chat ${chatStatus(c)}`, () => selectChat(c.id), ...parts);
         b.dataset.cid = c.id;
         b.setAttribute('aria-current', String(c.id === ui.chatId));
@@ -325,24 +328,66 @@ function renderList() {
   }
 }
 
+// ------------------------------------------------------------------ who is working now
+/** Compact lines for the chat list: face, name and what each agent is doing. */
+function crewRows(crew) {
+  const box = el('div', 'crew-rows');
+  for (const a of crew.slice(0, 3)) {
+    const r = el('div', 'crew-row');
+    r.append(iconEl(lookOf(a)), el('b', null, agentName(a)), el('span', null, a.step || ''));
+    box.append(r);
+  }
+  if (crew.length > 3) box.append(el('div', 'crew-row more', `e mais ${crew.length - 3}`));
+  return box;
+}
+const clock = (since) => {
+  const s = Math.max(0, Math.round((Date.now() - since) / 1000));
+  return s < 3600 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
+};
+/** One card per agent for the dialogue box, with a running clock. */
+function crewCards(crew) {
+  const box = el('div', 'crew');
+  for (const a of crew.slice(0, 4)) {
+    const card = button(`crew-card ${a.status === 'waiting' ? 'waiting' : ''}`, () => {
+      if (!hasPipeline()) return;
+      if (ui.view !== 'pipeline') setView('pipeline');
+      selectStage({ type: 'agent', id: a.id });
+    });
+    const time = el('span', 'time', clock(a.started));
+    time.dataset.since = a.started;
+    card.append(iconEl(lookOf(a)), el('span', 'n', agentName(a)), time, el('span', 's', a.step || 'Começando'), el('span', 'm', plural(a.tools || 0, 'ação feita', 'ações feitas')));
+    box.append(card);
+  }
+  if (crew.length > 4) box.append(el('span', 'more', `e mais ${crew.length - 4} trabalhando`));
+  return box;
+}
+setInterval(() => {
+  for (const n of document.querySelectorAll('[data-since]')) n.textContent = clock(+n.dataset.since);
+}, 1000);
+
 // ------------------------------------------------------------------ detail
 /** Where the chat is right now, for the hero's label and the dialogue box: whose turn it is and what is going on. */
 function stateOf(d) {
   const listed = ui.chats.find((c) => c.id === d.meta.id);
   const flow = d.pipeline?.flows?.find((f) => f.run);
   const run = flow?.run || null;
-  const busy = d.status ? ['running', 'thinking'].includes(d.status) : !!(d.live || listed?.live);
+  const crew = d.crew || [];
+  const busy = crew.length > 0 || (d.status ? ['running', 'thinking'].includes(d.status) : !!(d.live || listed?.live));
   const turn = userTurn({ run, status: d.status, step: listed?.step, busy });
   const i = run ? STAGES.findIndex((s) => s.key === run.current) : -1;
   const stage = i >= 0 ? `Etapa ${i + 1} de 4: ${STAGES[i].label}` : null;
   if (turn) return { tone: turn.kind === 'merge' ? 'you soft' : 'you', label: 'Sua vez!', title: `Sua vez: ${turn.title}`, text: turn.text, meta: run?.task };
+  if (crew.length) {
+    const many = plural(crew.length, 'agente trabalhando agora', 'agentes trabalhando agora');
+    return { tone: 'busy', label: many, title: [stage, many].filter(Boolean).join(' · '), extra: () => crewCards(crew) };
+  }
   if (busy) return { tone: 'busy', label: 'Trabalhando agora', title: stage || 'Trabalhando agora', text: (run && run.stages[i]?.step) || listed?.step || 'O Claude está trabalhando', meta: 'Você não precisa fazer nada agora' };
   return { tone: 'end', label: 'Fim', title: 'Conversa encerrada', text: d.meta.lastPrompt || d.meta.title, meta: 'Nada pendente. Clique numa placa para ver um pedido.' };
 }
 function sigOf(d) {
   if (!d) return '';
   const last = d.turns[d.turns.length - 1];
-  return [d.meta.id, d.status, JSON.stringify(stateOf(d)), d.turns.length, d.meta.tools, last?.items.length, last?.end, d.live, JSON.stringify(d.pipeline?.flows?.[0]?.run?.stages?.map((s) => s.status + s.step) || '')].join('|');
+  return [d.meta.id, d.status, JSON.stringify(d.crew || ''), JSON.stringify(stateOf(d)), d.turns.length, d.meta.tools, last?.items.length, last?.end, d.live, JSON.stringify(d.pipeline?.flows?.[0]?.run?.stages?.map((s) => s.status + s.step) || '')].join('|');
 }
 function setDetail(d) {
   if (!d || d.meta?.id !== ui.chatId) return;
@@ -353,7 +398,10 @@ function setDetail(d) {
   const state = stateOf(d);
   history.setHistory(d, { isLive: !!d.live, state });
   if (d.pipeline) pipeline.setProject(d.pipeline, { state });
-  if (ui.view === 'pipeline' && !hasPipeline()) setView('history');
+  // each chat opens on its pipeline; the history is one click away
+  if (ui.fresh) setView(hasPipeline() ? 'pipeline' : 'history');
+  else if (ui.view === 'pipeline' && !hasPipeline()) setView('history');
+  ui.fresh = false;
   renderStage();
 }
 const hasPipeline = () => !!ui.detail?.pipeline?.flows?.some((f) => f.run);
@@ -361,6 +409,7 @@ const hasPipeline = () => !!ui.detail?.pipeline?.flows?.some((f) => f.run);
 async function selectChat(id) {
   if (id === ui.chatId) return;
   ui.chatId = id;
+  ui.fresh = true;
   ui.detail = null;
   ui.detailSig = '';
   ui.turn = null;
@@ -588,14 +637,15 @@ function renderStage() {
   $('#views').hidden = !(d && hasPipeline());
   $('#legend-history').hidden = !d || ui.view !== 'history';
   $('#legend-pipeline').hidden = !d || ui.view !== 'pipeline';
-  const inset = d ? $('#drawer').offsetWidth + 24 : 0;
-  history.setInset(inset);
-  pipeline.setInset(inset);
   if (!d) {
     if (ui.chatId) $('#placeholder').firstElementChild.textContent = 'Carregando o histórico…';
     return;
   }
   renderTitle(d);
+  const inset = $('#drawer').offsetWidth + 24;
+  const top = $('#title').offsetTop + $('#title').offsetHeight;
+  history.setInset(inset, top);
+  pipeline.setInset(inset, top);
   if (ui.view === 'pipeline' && d.pipeline) renderPipelineDrawer(d.pipeline);
   else renderHistoryDrawer(d);
 }
@@ -636,7 +686,10 @@ function render() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
     if (!ui.chatId && ui.chats.length && matchMedia('(min-width: 901px)').matches) {
-      const first = groupChats(visibleChats(), ui.group)[0]?.chats[0];
+      // open on a pipeline: one being worked on, then one that needs the user, then the latest
+      const list = groupChats(visibleChats(), ui.group).flatMap((g) => g.chats);
+      const withPipe = list.filter((c) => c.pipeline);
+      const first = withPipe.find((c) => c.live) || withPipe.find((c) => chatStatus(c) === 'waiting') || withPipe[0] || list[0];
       if (first) selectChat(first.id);
     }
     const yours = ui.chats.filter((c) => chatStatus(c) === 'waiting').length;

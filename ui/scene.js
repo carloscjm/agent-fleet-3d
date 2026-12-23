@@ -4,9 +4,11 @@
 // The road walked so far is bright and the rest is gray. When something is rejected, the path
 // back to the forge opens, with slimes on it.
 import { createWorld, el, tileKey, hashText, calm, T } from './world.js';
-import { sprite, place, gate, iconFor, COLORS, BIOMES } from './pixel.js';
+import { sprite, place, gate, iconFor, lookOf, COLORS, BIOMES } from './pixel.js';
 import { shadow, brackets, halo } from './scene-history.js';
 import { stepCategory } from '../shared/history-core.mjs';
+import { supportLabel, workingAgents } from '../shared/fleet-core.mjs';
+import { agentLabel } from '../shared/steps.mjs';
 
 const MAX_ROWS = 4;
 const BLOCK = 19; // tiles from one delivery to the next
@@ -56,6 +58,7 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
   let focused = null;
   let userZoom = false;
   let now = null; // what to say about the current moment, from the app
+  let places = '';
   let shape = ''; // what the camera was last framed for
   const rows = new Map(); // sid → { flow, top, hero, ... }
 
@@ -79,6 +82,7 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
   const stopOf = (run) => {
     if (!run) return 0;
     if (run.current === 'complete') return GIT;
+    if (run.stages[0].status === 'stale' && run.stages[1].status === 'pending') return stopAt('plan'); // stopped halfway
     // between two stages the work has not entered the next one yet
     if (run.current === 'build' && run.stages[1].status === 'pending') return stopAt('gate');
     return Math.max(0, stopAt(run.current));
@@ -119,11 +123,15 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
     });
     drawMap();
     drawLabels();
+    const stops = [...rows.values()].map((r) => r.stop).join();
     const framed = `${d?.id}:${flows[0]?.sid}:${flows.length}`;
     if (framed !== shape) frame(true);
+    else if (stops !== places) frame(false); // follow the work to the other half of the map
     shape = framed;
+    places = stops;
   }
 
+  const resting = (flow) => flow.others.filter((id) => !workingAgents(detail?.agents || [], flow.sid).some((a) => a.id === id));
   const reworked = (run) => !!run && (run.reworks > 0 || run.stages[2].status === 'failed');
 
   function drawMap() {
@@ -138,13 +146,15 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
       if (reworked(flow.run)) for (const p of BACK) path.add(tileKey(p.x, p.y + top));
       for (let x = 0; x < COLS; x++) for (let y = 0; y < BLOCK - 1; y++) clear.add(tileKey(x, y + top));
     }
-    world.setMap({ path, todo, clear, biome: hashText(detail?.name || detail?.id || '') % BIOMES.length, seed: hashText(detail?.id || ''), w: COLS * T, h: Math.max(1, rows.size) * BLOCK * T - T });
+    world.setMap({ path, todo, clear, biome: hashText(detail?.name || detail?.id || '') % BIOMES.length, seed: hashText(detail?.id || ''), w: COLS * T, h: Math.max(1, rows.size) * BLOCK * T });
   }
 
   function drawLabels() {
     const list = [];
-    for (const { flow, top, stop } of rows.values()) {
+    for (const row of rows.values()) {
+      const { flow, top, stop } = row;
       const run = flow.run;
+      for (const a of crewOf(row)) list.push({ el: el('div', `fcard crewtag ${a.id === selected ? 'sel' : ''}`, a.name), above: false, x: a.x + 16, y: a.y + 35 });
       const here = flow.sid === focused ? SPOTS[stop].key : null;
       const card = (i, cls, parts, at) => {
         const c = el('div', `fcard ${cls}`);
@@ -176,19 +186,34 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
       }
     }
     world.setLabels(list);
-    if (now) world.say(now.title, now.text, now.meta, now.tone);
+    if (now) world.say(now.title, now.text, now.meta, now.tone, now.extra?.());
     else world.say(null);
+  }
+
+  /** Agents working in a delivery and where each one stands: twice the size of the ones at rest. */
+  function crewOf({ flow, top }) {
+    const used = {};
+    return workingAgents(detail?.agents || [], flow.sid).flatMap((a) => {
+      const spot = SPOTS[a.stage ? stopAt(a.stage) : 0];
+      const n = (used[spot.key] = (used[spot.key] ?? -1) + 1);
+      if (n > 2) return [];
+      const x = a.stage ? spot.x - 2.5 - n * 2.5 : spot.x - 2 + n * 2.5;
+      return [{ ...a, x: Math.round(x * T), y: (spot.y + top + 1) * T + 2, look: lookOf(a), name: supportLabel(a.type) || (a.stage ? LABELS[STAGE_KEYS.indexOf(a.stage)] : agentLabel(a.type)) }];
+    });
   }
 
   // ---------------------------------------------------------------- picking
   function pick(mx, my) {
     const x = Math.floor(mx / T);
     const y = Math.floor(my / T);
-    for (const [sid, { flow, top }] of rows) {
+    for (const [sid, row] of rows) {
+      const { flow, top } = row;
+      const a = crewOf(row).find((c) => mx >= c.x && mx < c.x + 32 && my >= c.y && my < c.y + 34);
+      if (a) return { kind: 'agent', id: a.id, tile: [a.x / T, a.y / T, 2, 2] };
       const i = SPOTS.findIndex((s) => Math.abs(x - s.x) <= 1 && y - top >= s.y - 3 && y - top <= s.y + 1);
       if (i === 0) {
         if (y - top === SPOTS[0].y + 1) {
-          const id = flow.others[x - SPOTS[0].x + 1];
+          const id = resting(flow)[x - SPOTS[0].x + 1];
           if (id) return { kind: 'agent', id, tile: [x, y] };
         }
         return { kind: 'main', sid, tile: [SPOTS[0].x - 1, top + SPOTS[0].y - 3, 3, 3] };
@@ -204,6 +229,7 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
     for (const row of rows.values()) {
       const { flow, top } = row;
       const run = flow.run;
+      const crew = crewOf(row);
       const here = SPOTS[row.stop].key;
       const tint = mine() ? 'm' : 'y';
       SPOTS.forEach((spot, i) => {
@@ -235,21 +261,22 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
         // who works here and the last things they did
         const px = (spot.x - 2) * T;
         const py = (spot.y + top + 1) * T;
-        if (status !== 'pending') {
+        const busy = crew.some((a) => a.stage === spot.key);
+        if (status !== 'pending' && !busy) {
           shadow(g, px, py);
-          g.drawImage(sprite(spot.key, status === 'active' ? 1 + beat : 0), px, py);
-          if (s.agentStatus === 'waiting') g.drawImage(sprite('alert'), px + 6, py - 9 - beat);
+          g.drawImage(sprite(lookOf(detail.agents.find((a) => a.id === s.agentId) || { stage: spot.key }), 0), px, py);
         }
-        (s.steps || []).slice(-4).forEach((st, k) => g.drawImage(sprite(st.st === 'error' || st.err ? 'error' : iconFor(st.cat || stepCategory(st.tool, st.step))), px + 18 + k * 14, py + 3));
+        (s.steps || []).slice(-4).forEach((st, k) => g.drawImage(sprite(st.st === 'error' || st.err ? 'error' : iconFor(st.cat || stepCategory(st.tool, st.step))), px + (busy ? 30 : 18) + k * 14, py + (busy ? 8 : 3)));
       });
 
-      flow.others.slice(0, 3).forEach((id, k) => {
+      crew.forEach((a, k) => worker(g, a, t, k));
+      resting(flow).slice(0, 3).forEach((id, k) => {
         const a = detail.agents.find((x) => x.id === id);
         if (!a) return;
         const x = (SPOTS[0].x - 1 + k) * T;
         const y = (SPOTS[0].y + top + 1) * T;
         shadow(g, x, y);
-        g.drawImage(sprite('agent', a.status === 'running' ? 1 + ((beat + k) % 2) : 0), x, y);
+        g.drawImage(sprite('agent'), x, y);
       });
       if (flow.status === 'waiting') g.drawImage(sprite('alert'), SPOTS[0].x * T + 6, (SPOTS[0].y + top - 3) * T - 2 + beat);
 
@@ -272,6 +299,24 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
     }
     if (hover) brackets(g, ...hover.tile);
   }
+  /** An agent at work: big, on a lit floor, stepping, with sparks and the tool in hand. */
+  function worker(g, a, t, k) {
+    const phase = Math.floor(t * 5 + k) % 2;
+    const color = COLORS[a.status === 'waiting' ? 'm' : 'y'];
+    g.fillStyle = color;
+    g.globalAlpha = 0.28 + (calm ? 0 : 0.14 * Math.sin(t * 5 + k));
+    g.fillRect(a.x - 4, a.y + 22, 40, 12);
+    g.fillRect(a.x, a.y + 19, 32, 18);
+    g.globalAlpha = 1;
+    g.drawImage(sprite(a.look, calm ? 0 : 1 + phase), a.x, a.y - phase, 32, 32);
+    if (a.status === 'waiting') return g.drawImage(sprite('alert'), a.x + 14, a.y - 11 - phase);
+    for (let i = 0; i < 4 && !calm; i++) {
+      const u = (t * 0.9 + i / 4 + k * 0.3) % 1;
+      const side = i % 2 ? 33 + (i % 3) : -3 - (i % 3);
+      g.fillStyle = color;
+      g.fillRect(Math.round(a.x + side), Math.round(a.y + 26 - u * 24), u < 0.6 ? 2 : 1, u < 0.6 ? 2 : 1);
+    }
+  }
   function flag(g, x, y, color, beat) {
     g.fillStyle = COLORS.k;
     g.fillRect(x, y, 1, 26);
@@ -283,7 +328,7 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
   // ---------------------------------------------------------------- camera
   function frame(now) {
     if (!rows.size) return;
-    const h = BLOCK * T - T;
+    const h = BLOCK * T;
     const row = rows.get(focused);
     if (!userZoom) {
       const r = world.ratio();
@@ -291,13 +336,15 @@ export function createScene(host, { onSelect, onFocusRow } = {}) {
       let z = Math.round(5 * r);
       // a slightly tall map may scroll; a cut one on the sides would hide places
       const min = Math.max(1, Math.ceil(1.6 * r)); // below this the names cover each other: scroll instead
-      while (z > min && (COLS * T * z > area.w * r || h * z > area.h * r * 1.12)) z--;
+      while (z > min && (COLS * T * z > area.w * r || h * z > area.h * r * 1.2)) z--;
       world.setZoom(z);
     }
     const fits = COLS * T * world.scale() <= world.area().w;
     const at = SPOTS[row?.stop || 0];
     const top = (row?.top || 0) * T;
-    world.lookAt(fits ? (COLS * T) / 2 : at.x * T + 8, top + (fits ? h / 2 : (at.y - 2) * T), now);
+    // too tall to fit: show the half where the work is
+    const tall = h * world.scale() > world.area().h;
+    world.lookAt(fits ? (COLS * T) / 2 : at.x * T + 8, top + (!fits ? (at.y - 2) * T : !tall ? h / 2 : at.y > 10 ? h : 0), now);
   }
 
   return {

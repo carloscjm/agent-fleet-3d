@@ -522,9 +522,9 @@ button { font: inherit; color: inherit; }
   display: grid; gap: 2px; pointer-events: none;
 }
 .dialogue > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dialogue .n { font: 11px/1.5 var(--font-head); color: var(--focus); }
-.dialogue .t { font-size: 16px; }
-.dialogue .m { font-size: 13px; color: var(--ink-3); }
+.dialogue > .n { font: 11px/1.5 var(--font-head); color: var(--focus); }
+.dialogue > .t { font-size: 16px; }
+.dialogue > .m { font-size: 13px; color: var(--ink-3); }
 @media (max-width: 900px) { .dialogue { display: none; } .title { max-width: calc(100% - 32px); } .top-actions { top: auto; bottom: calc(40% + 26px); right: 16px; } }
 /* one line between chats, and between the stages of a pipeline */
 .chat-ul li + li { border-top: 2px solid var(--line-strong); }
@@ -559,9 +559,32 @@ button { font: inherit; color: inherit; }
 @keyframes call { to { background: var(--rim); color: var(--box); } }
 @media (prefers-reduced-motion: reduce) { .dialogue .n { animation: none !important; } }
 
+/* agents working right now: list, map and dialogue */
+.crew-rows { display: grid; gap: 3px; margin-top: 5px; padding: 5px 6px; background: color-mix(in srgb, var(--running) 16%, transparent); border-left: 4px solid var(--running); }
+.crew-row { display: grid; grid-template-columns: 20px auto minmax(0, 1fr); gap: 6px; align-items: center; font-size: 13px; }
+.crew-row .ic, .crew-row .ic svg { width: 20px; height: 20px; }
+.crew-row span:last-child { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crew-row.more { display: block; color: var(--ink-2); }
+.crew-row .ic, .crew-card .ic { animation: work 0.5s steps(2, jump-none) infinite; }
+@keyframes work { to { transform: translateY(-2px); } }
+.crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 6px; }
+.crew .more { color: var(--ink-2); font-size: 14px; }
+.crew-card { pointer-events: auto; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; text-align: left; padding: 6px 10px; color: var(--ink); background: color-mix(in srgb, var(--running) 18%, var(--box)); border: 2px solid var(--running); cursor: pointer; }
+.crew-card:hover { background: color-mix(in srgb, var(--running) 32%, var(--box)); }
+.crew-card .ic { grid-row: 1 / span 3; width: 48px; height: 48px; }
+.crew-card .ic svg { width: 48px; height: 48px; }
+.crew-card .n { font-weight: 600; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crew-card .time { font-size: 16px; color: var(--running); }
+.crew-card .s, .crew-card .m { grid-column: 2 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crew-card .s { font-size: 14px; }
+.crew-card .m { font-size: 12.5px; color: var(--ink-3); }
+.crew-card.waiting { border-color: var(--you); }
+.fcard.crewtag { background: var(--running); color: var(--box); border-color: var(--box); padding: 0 6px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .crew-row .ic, .crew-card .ic { animation: none; } }
+
 /* VT323 is small and narrow for its size: match the letter height the sizes above were chosen for */
 * { font-size-adjust: 0.48; font-synthesis: none; }
-.brand, .title h2, .drawer h3, .flow-head .n, .dialogue .n { font-size-adjust: none; }
+.brand, .title h2, .drawer h3, .flow-head .n, .dialogue > .n { font-size-adjust: none; }
 .cstat { flex: none; }
 .chat .name, .stage-btn .n, .agent-row .n, .turn-btn .tn { color: var(--ink); }
 
@@ -610,14 +633,14 @@ button { font: inherit; color: inherit; }
 
     <div class="overlay top-actions">
       <div class="views" role="group" aria-label="Visualização" id="views" hidden>
-        <button type="button" data-view="history" aria-pressed="true">Histórico</button>
-        <button type="button" data-view="pipeline" aria-pressed="false">Pipeline</button>
+        <button type="button" data-view="pipeline" aria-pressed="true">Pipeline</button>
+        <button type="button" data-view="history" aria-pressed="false">Histórico</button>
       </div>
       <button type="button" class="recenter" id="recenter" hidden>Ir para onde está</button>
     </div>
 
     <div class="overlay placeholder" id="placeholder">
-      <p>Escolha um chat na coluna da esquerda para abrir o mapa do histórico dele.</p>
+      <p>Escolha um chat na coluna da esquerda para abrir o mapa dele.</p>
     </div>
 
     <section class="overlay drawer" id="drawer" aria-label="Detalhes do chat" hidden>
@@ -744,7 +767,7 @@ function skillOf(tool, input = {}) {
 
 return { clip, category, KIND_PT, agentLabel, summarize, skillOf };
 })();
-const { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, supportLabel, verdictOf, baseMoved, createState, apply, effectiveStatus, userTurn, listProjects, projectDetail, startDemo } = (() => {
+const { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, supportLabel, verdictOf, baseMoved, createState, apply, effectiveStatus, workingAgents, userTurn, listProjects, projectDetail, startDemo } = (() => {
 // Isomorphic state reducer for agent telemetry events (runs in Node and in the browser).
 const ACTIVE_WINDOW_MS = 60 * 60 * 1000; // project stays listed for 1h after last activity
 const STALE_MS = 15 * 60 * 1000; // agent with no events for 15 min shows as stale
@@ -948,6 +971,19 @@ function effectiveStatus(a, now) {
 }
 
 const LIVE = new Set(['running', 'thinking', 'waiting', 'error', 'ready']);
+
+const QUIET_MS = 5 * 60 * 1000;
+/** Subagents of a session that are working right now, oldest first. agents: any iterable of agents. */
+function workingAgents(agents, sid, now = Date.now()) {
+  const all = [...agents];
+  const main = all.find((a) => a.id === sid);
+  // an interrupted agent never says it stopped: once the session is idle, silence means it is gone
+  const idle = main && ['idle', 'ended'].includes(main.status);
+  return all
+    .filter((a) => a.parent === sid && LIVE.has(effectiveStatus(a, now)) && !(idle && now - a.last > QUIET_MS))
+    .sort((x, y) => x.started - y.started)
+    .map(({ id, type, stage, status, step, task, tool, tools, started }) => ({ id, type, stage, status, step, task, tool, tools, started }));
+}
 
 // ---------------------------------------------------------------------------
 // Pipeline runs, derived from the stage subagents of each main session.
@@ -1179,6 +1215,12 @@ function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
     s.stage = { key, aid, at, tuid, ticks: 0, target: 5 + Math.floor(rand() * 5), open: null };
     s.phase = key;
     s.reworkPending = false;
+    // one project shows two agents working at the same time
+    if (key === 'build' && s.proj.id === 'demo-checkout') {
+      s.helper = `h${aid}`;
+      emit({ t, e: 'SubagentStart', sid: s.sid, proj: s.proj, aid: s.helper, at: 'Explore' });
+      emit({ t, e: 'PreToolUse', sid: s.sid, proj: s.proj, aid: s.helper, at: 'Explore', tool: 'Grep', step: 'Procurou "retryPolicy" no código', tuid: `x${aid}` });
+    }
   }
 
   function finishStage(s, t, fast = false) {
@@ -1192,6 +1234,8 @@ function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
         emit({ t, e: 'PostToolUse', sid: s.sid, proj: s.proj, aid: st.aid, at: st.at, tool, tuid });
       }
     }
+    if (s.helper) emit({ t, e: 'SubagentStop', sid: s.sid, proj: s.proj, aid: s.helper, at: 'Explore', msg: '3 lugares encontrados' });
+    s.helper = null;
     let verdict = null;
     let msg = { plan: 'PLAN.md com 4 tarefas', build: 'Testes passando, IMPLEMENTATION.md escrito', ship: 'PR #42 aberto em feat/retry-idempotente' }[st.key];
     if (st.key === 'test') {
@@ -1254,7 +1298,7 @@ function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
   return () => clearInterval(id);
 }
 
-return { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, supportLabel, verdictOf, baseMoved, createState, apply, effectiveStatus, userTurn, listProjects, projectDetail, startDemo };
+return { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, supportLabel, verdictOf, baseMoved, createState, apply, effectiveStatus, workingAgents, userTurn, listProjects, projectDetail, startDemo };
 })();
 const { MAX_TOOLS_PER_HISTORY, stepCategory, hashId, promptText, parseTranscript, outcomeOf, toEvents, pipelineOf, historyFromLive, dateGroup, filterChats, CHAT_STATUS, chatStatus, groupChats } = (() => {
 // Isomorphic reader for Claude Code session transcripts (~/.claude/projects/<proj>/<session>.jsonl).
@@ -2160,15 +2204,17 @@ function createWorld(host, { paint, pick, onLayout, onClick, onHover }) {
   let zoom = 2; // device pixels per map pixel
   let dpr = 1;
   let rightInset = 0;
+  let topInset = 0;
   let visible = true;
   let labels = [];
+  let talkTop = 0;
   const scale = () => zoom / dpr; // CSS pixels per map pixel
 
   /** Part of the stage that no panel covers, in CSS pixels. */
   function area() {
     const { clientWidth: w, clientHeight: h } = host;
     const wide = w > 700 && rightInset > 0;
-    const top = wide ? 126 : 136;
+    const top = wide ? Math.max(126, topInset + 10) : 136;
     const bottom = !wide ? h * 0.4 + 24 : talk.offsetTop ? h - talk.offsetTop + 12 : 180;
     return { x: 0, y: top, w: Math.max(160, w - (wide ? rightInset : 0)), h: Math.max(120, h - top - bottom) };
   }
@@ -2211,12 +2257,28 @@ function createWorld(host, { paint, pick, onLayout, onClick, onHover }) {
     for (const l of labels) l.el.remove();
     labels = list;
     for (const l of list) layer.append(l.el);
+    placeLabels(); // right away: the next frame would show them in the corner first
   }
-  function say(title, text, meta, tone = '') {
+  function placeLabels() {
+    const x = Math.round(cam.x);
+    const y = Math.round(cam.y);
+    const s = scale();
+    for (const l of labels) {
+      const lx = (l.x - x) * s;
+      const ly = (l.y - y) * s;
+      const out = l.hidden || lx < -200 || ly < -120 || lx > host.clientWidth + 200 || ly > host.clientHeight + 120;
+      l.el.style.display = out ? 'none' : '';
+      if (!out) l.el.style.transform = `translate(${Math.round(lx)}px, ${Math.round(ly)}px) translate(-50%, ${l.above ? '-100%' : '0'})`;
+    }
+  }
+  function say(title, text, meta, tone = '', extra = null) {
     talk.hidden = !title;
     talk.className = `dialogue ${tone}`;
     talk.replaceChildren();
     for (const [cls, v] of [['n', title], ['t', text], ['m', meta]]) if (v) talk.append(el('div', cls, v));
+    if (extra) talk.append(extra);
+    // a taller box leaves less room for the map
+    if (talk.offsetTop !== talkTop) (talkTop = talk.offsetTop), visible && host.clientWidth && onLayout?.('size');
   }
 
   // ---------------------------------------------------------------- ground
@@ -2334,17 +2396,11 @@ function createWorld(host, { paint, pick, onLayout, onClick, onHover }) {
     const x = Math.round(cam.x);
     const y = Math.round(cam.y);
     g.setTransform(1, 0, 0, 1, 0, 0);
+    g.imageSmoothingEnabled = false; // resizing the canvas turns it back on
     ground(x, y);
     g.setTransform(1, 0, 0, 1, -x, -y);
     paint({ g, t: time, dt, x, y, w: canvas.width, h: canvas.height, hover });
-    const s = scale();
-    for (const l of labels) {
-      const lx = (l.x - x) * s;
-      const ly = (l.y - y) * s;
-      const out = l.hidden || lx < -200 || ly < -120 || lx > host.clientWidth + 200 || ly > host.clientHeight + 120;
-      l.el.style.display = out ? 'none' : '';
-      if (!out) l.el.style.transform = `translate(${Math.round(lx)}px, ${Math.round(ly)}px) translate(-50%, ${l.above ? '-100%' : '0'})`;
-    }
+    placeLabels();
   }
   requestAnimationFrame(loop);
 
@@ -2358,9 +2414,10 @@ function createWorld(host, { paint, pick, onLayout, onClick, onHover }) {
     area, scale, setZoom, lookAt, setLabels, say,
     ratio: () => devicePixelRatio || 1,
     setMap: (m) => (map = m),
-    setInset(px) {
-      if (px === rightInset) return;
+    setInset(px, top = 0) {
+      if (px === rightInset && top === topInset) return;
       rightInset = px;
+      topInset = top;
       talk.style.right = `${px + 24}px`;
       layout();
     },
@@ -2547,7 +2604,7 @@ function createHistoryScene(host, { onSelectTurn, onHover } = {}) {
   }
   function announce() {
     const t = selection()?.turn;
-    if (!t) return now ? world.say(now.title, now.text, now.meta, now.tone) : world.say(null);
+    if (!t) return now ? world.say(now.title, now.text, now.meta, now.tone, now.extra?.()) : world.say(null);
     const n = t.tools.length;
     const did = n ? `O Claude fez ${n} ${n === 1 ? 'ação' : 'ações'}` : t.agents.length ? 'O Claude' : 'Só respondeu, sem usar ferramentas';
     const called = t.agents.length ? ` ${n ? 'e ' : ''}chamou ${t.agents.length} ${t.agents.length > 1 ? 'agentes' : 'agente'}` : '';
@@ -2668,6 +2725,8 @@ const { createScene } = (() => {
 
 
 
+
+
 const MAX_ROWS = 4;
 const BLOCK = 19; // tiles from one delivery to the next
 const COLS = 23;
@@ -2716,6 +2775,7 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
   let focused = null;
   let userZoom = false;
   let now = null; // what to say about the current moment, from the app
+  let places = '';
   let shape = ''; // what the camera was last framed for
   const rows = new Map(); // sid → { flow, top, hero, ... }
 
@@ -2739,6 +2799,7 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
   const stopOf = (run) => {
     if (!run) return 0;
     if (run.current === 'complete') return GIT;
+    if (run.stages[0].status === 'stale' && run.stages[1].status === 'pending') return stopAt('plan'); // stopped halfway
     // between two stages the work has not entered the next one yet
     if (run.current === 'build' && run.stages[1].status === 'pending') return stopAt('gate');
     return Math.max(0, stopAt(run.current));
@@ -2779,11 +2840,15 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
     });
     drawMap();
     drawLabels();
+    const stops = [...rows.values()].map((r) => r.stop).join();
     const framed = `${d?.id}:${flows[0]?.sid}:${flows.length}`;
     if (framed !== shape) frame(true);
+    else if (stops !== places) frame(false); // follow the work to the other half of the map
     shape = framed;
+    places = stops;
   }
 
+  const resting = (flow) => flow.others.filter((id) => !workingAgents(detail?.agents || [], flow.sid).some((a) => a.id === id));
   const reworked = (run) => !!run && (run.reworks > 0 || run.stages[2].status === 'failed');
 
   function drawMap() {
@@ -2798,13 +2863,15 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
       if (reworked(flow.run)) for (const p of BACK) path.add(tileKey(p.x, p.y + top));
       for (let x = 0; x < COLS; x++) for (let y = 0; y < BLOCK - 1; y++) clear.add(tileKey(x, y + top));
     }
-    world.setMap({ path, todo, clear, biome: hashText(detail?.name || detail?.id || '') % BIOMES.length, seed: hashText(detail?.id || ''), w: COLS * T, h: Math.max(1, rows.size) * BLOCK * T - T });
+    world.setMap({ path, todo, clear, biome: hashText(detail?.name || detail?.id || '') % BIOMES.length, seed: hashText(detail?.id || ''), w: COLS * T, h: Math.max(1, rows.size) * BLOCK * T });
   }
 
   function drawLabels() {
     const list = [];
-    for (const { flow, top, stop } of rows.values()) {
+    for (const row of rows.values()) {
+      const { flow, top, stop } = row;
       const run = flow.run;
+      for (const a of crewOf(row)) list.push({ el: el('div', `fcard crewtag ${a.id === selected ? 'sel' : ''}`, a.name), above: false, x: a.x + 16, y: a.y + 35 });
       const here = flow.sid === focused ? SPOTS[stop].key : null;
       const card = (i, cls, parts, at) => {
         const c = el('div', `fcard ${cls}`);
@@ -2836,19 +2903,34 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
       }
     }
     world.setLabels(list);
-    if (now) world.say(now.title, now.text, now.meta, now.tone);
+    if (now) world.say(now.title, now.text, now.meta, now.tone, now.extra?.());
     else world.say(null);
+  }
+
+  /** Agents working in a delivery and where each one stands: twice the size of the ones at rest. */
+  function crewOf({ flow, top }) {
+    const used = {};
+    return workingAgents(detail?.agents || [], flow.sid).flatMap((a) => {
+      const spot = SPOTS[a.stage ? stopAt(a.stage) : 0];
+      const n = (used[spot.key] = (used[spot.key] ?? -1) + 1);
+      if (n > 2) return [];
+      const x = a.stage ? spot.x - 2.5 - n * 2.5 : spot.x - 2 + n * 2.5;
+      return [{ ...a, x: Math.round(x * T), y: (spot.y + top + 1) * T + 2, look: lookOf(a), name: supportLabel(a.type) || (a.stage ? LABELS[STAGE_KEYS.indexOf(a.stage)] : agentLabel(a.type)) }];
+    });
   }
 
   // ---------------------------------------------------------------- picking
   function pick(mx, my) {
     const x = Math.floor(mx / T);
     const y = Math.floor(my / T);
-    for (const [sid, { flow, top }] of rows) {
+    for (const [sid, row] of rows) {
+      const { flow, top } = row;
+      const a = crewOf(row).find((c) => mx >= c.x && mx < c.x + 32 && my >= c.y && my < c.y + 34);
+      if (a) return { kind: 'agent', id: a.id, tile: [a.x / T, a.y / T, 2, 2] };
       const i = SPOTS.findIndex((s) => Math.abs(x - s.x) <= 1 && y - top >= s.y - 3 && y - top <= s.y + 1);
       if (i === 0) {
         if (y - top === SPOTS[0].y + 1) {
-          const id = flow.others[x - SPOTS[0].x + 1];
+          const id = resting(flow)[x - SPOTS[0].x + 1];
           if (id) return { kind: 'agent', id, tile: [x, y] };
         }
         return { kind: 'main', sid, tile: [SPOTS[0].x - 1, top + SPOTS[0].y - 3, 3, 3] };
@@ -2864,6 +2946,7 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
     for (const row of rows.values()) {
       const { flow, top } = row;
       const run = flow.run;
+      const crew = crewOf(row);
       const here = SPOTS[row.stop].key;
       const tint = mine() ? 'm' : 'y';
       SPOTS.forEach((spot, i) => {
@@ -2895,21 +2978,22 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
         // who works here and the last things they did
         const px = (spot.x - 2) * T;
         const py = (spot.y + top + 1) * T;
-        if (status !== 'pending') {
+        const busy = crew.some((a) => a.stage === spot.key);
+        if (status !== 'pending' && !busy) {
           shadow(g, px, py);
-          g.drawImage(sprite(spot.key, status === 'active' ? 1 + beat : 0), px, py);
-          if (s.agentStatus === 'waiting') g.drawImage(sprite('alert'), px + 6, py - 9 - beat);
+          g.drawImage(sprite(lookOf(detail.agents.find((a) => a.id === s.agentId) || { stage: spot.key }), 0), px, py);
         }
-        (s.steps || []).slice(-4).forEach((st, k) => g.drawImage(sprite(st.st === 'error' || st.err ? 'error' : iconFor(st.cat || stepCategory(st.tool, st.step))), px + 18 + k * 14, py + 3));
+        (s.steps || []).slice(-4).forEach((st, k) => g.drawImage(sprite(st.st === 'error' || st.err ? 'error' : iconFor(st.cat || stepCategory(st.tool, st.step))), px + (busy ? 30 : 18) + k * 14, py + (busy ? 8 : 3)));
       });
 
-      flow.others.slice(0, 3).forEach((id, k) => {
+      crew.forEach((a, k) => worker(g, a, t, k));
+      resting(flow).slice(0, 3).forEach((id, k) => {
         const a = detail.agents.find((x) => x.id === id);
         if (!a) return;
         const x = (SPOTS[0].x - 1 + k) * T;
         const y = (SPOTS[0].y + top + 1) * T;
         shadow(g, x, y);
-        g.drawImage(sprite('agent', a.status === 'running' ? 1 + ((beat + k) % 2) : 0), x, y);
+        g.drawImage(sprite('agent'), x, y);
       });
       if (flow.status === 'waiting') g.drawImage(sprite('alert'), SPOTS[0].x * T + 6, (SPOTS[0].y + top - 3) * T - 2 + beat);
 
@@ -2932,6 +3016,24 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
     }
     if (hover) brackets(g, ...hover.tile);
   }
+  /** An agent at work: big, on a lit floor, stepping, with sparks and the tool in hand. */
+  function worker(g, a, t, k) {
+    const phase = Math.floor(t * 5 + k) % 2;
+    const color = COLORS[a.status === 'waiting' ? 'm' : 'y'];
+    g.fillStyle = color;
+    g.globalAlpha = 0.28 + (calm ? 0 : 0.14 * Math.sin(t * 5 + k));
+    g.fillRect(a.x - 4, a.y + 22, 40, 12);
+    g.fillRect(a.x, a.y + 19, 32, 18);
+    g.globalAlpha = 1;
+    g.drawImage(sprite(a.look, calm ? 0 : 1 + phase), a.x, a.y - phase, 32, 32);
+    if (a.status === 'waiting') return g.drawImage(sprite('alert'), a.x + 14, a.y - 11 - phase);
+    for (let i = 0; i < 4 && !calm; i++) {
+      const u = (t * 0.9 + i / 4 + k * 0.3) % 1;
+      const side = i % 2 ? 33 + (i % 3) : -3 - (i % 3);
+      g.fillStyle = color;
+      g.fillRect(Math.round(a.x + side), Math.round(a.y + 26 - u * 24), u < 0.6 ? 2 : 1, u < 0.6 ? 2 : 1);
+    }
+  }
   function flag(g, x, y, color, beat) {
     g.fillStyle = COLORS.k;
     g.fillRect(x, y, 1, 26);
@@ -2943,7 +3045,7 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
   // ---------------------------------------------------------------- camera
   function frame(now) {
     if (!rows.size) return;
-    const h = BLOCK * T - T;
+    const h = BLOCK * T;
     const row = rows.get(focused);
     if (!userZoom) {
       const r = world.ratio();
@@ -2951,13 +3053,15 @@ function createScene(host, { onSelect, onFocusRow } = {}) {
       let z = Math.round(5 * r);
       // a slightly tall map may scroll; a cut one on the sides would hide places
       const min = Math.max(1, Math.ceil(1.6 * r)); // below this the names cover each other: scroll instead
-      while (z > min && (COLS * T * z > area.w * r || h * z > area.h * r * 1.12)) z--;
+      while (z > min && (COLS * T * z > area.w * r || h * z > area.h * r * 1.2)) z--;
       world.setZoom(z);
     }
     const fits = COLS * T * world.scale() <= world.area().w;
     const at = SPOTS[row?.stop || 0];
     const top = (row?.top || 0) * T;
-    world.lookAt(fits ? (COLS * T) / 2 : at.x * T + 8, top + (fits ? h / 2 : (at.y - 2) * T), now);
+    // too tall to fit: show the half where the work is
+    const tall = h * world.scale() > world.area().h;
+    world.lookAt(fits ? (COLS * T) / 2 : at.x * T + 8, top + (!fits ? (at.y - 2) * T : !tall ? h / 2 : at.y > 10 ? h : 0), now);
   }
 
   return {
@@ -3071,7 +3175,7 @@ const ui = {
   chatId: null,
   detail: null,
   detailSig: '',
-  view: 'history',
+  view: 'pipeline', // what is on screen; a chat that never ran the pipeline shows its history
   turn: null,
   sel: null, // pipeline selection: { type: 'agent', id } | { type: 'stage', sid, key }
   q: '',
@@ -3206,7 +3310,9 @@ function startLocalDemo() {
       const d = projectDetail(state, p.id, now);
       for (const f of d.flows) {
         const h = historyFromLive(d, f.sid);
-        if (h) live.push({ ...h.meta, live: f.status !== 'idle', status: f.status, step: f.step, _live: { pid: p.id } });
+        const crew = workingAgents(d.agents, f.sid, now);
+        const status = crew.length && f.status !== 'waiting' ? 'running' : f.status;
+        if (h) live.push({ ...h.meta, crew, live: status !== 'idle', status, step: f.step, _live: { pid: p.id } });
       }
     }
     ui.chats = [...live, ...parsed.map((p) => ({ ...p.meta, live: false }))];
@@ -3225,7 +3331,7 @@ function demoDetail(id) {
   if (!c?._live) return null;
   const d = projectDetail(demo.state, c._live.pid, now);
   const h = historyFromLive(d, id);
-  return h ? { ...h, pipeline: { ...d, flows: d.flows.filter((f) => f.sid === id) }, live: c.live, status: c.status } : null;
+  return h ? { ...h, pipeline: { ...d, flows: d.flows.filter((f) => f.sid === id) }, crew: c.crew, live: c.live, status: c.status } : null;
 }
 
 // ------------------------------------------------------------------ list
@@ -3295,7 +3401,8 @@ function renderList() {
         const parts = [row, meta];
         const st = chatStages(c);
         if (st) parts.push(pipeBar(st, true));
-        if (c.live && c.step) parts.push(el('div', 'step', c.step));
+        if (c.crew?.length) parts.push(crewRows(c.crew));
+        else if (c.live && c.step) parts.push(el('div', 'step', c.step));
         const b = button(`chat ${chatStatus(c)}`, () => selectChat(c.id), ...parts);
         b.dataset.cid = c.id;
         b.setAttribute('aria-current', String(c.id === ui.chatId));
@@ -3308,24 +3415,66 @@ function renderList() {
   }
 }
 
+// ------------------------------------------------------------------ who is working now
+/** Compact lines for the chat list: face, name and what each agent is doing. */
+function crewRows(crew) {
+  const box = el('div', 'crew-rows');
+  for (const a of crew.slice(0, 3)) {
+    const r = el('div', 'crew-row');
+    r.append(iconEl(lookOf(a)), el('b', null, agentName(a)), el('span', null, a.step || ''));
+    box.append(r);
+  }
+  if (crew.length > 3) box.append(el('div', 'crew-row more', `e mais ${crew.length - 3}`));
+  return box;
+}
+const clock = (since) => {
+  const s = Math.max(0, Math.round((Date.now() - since) / 1000));
+  return s < 3600 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
+};
+/** One card per agent for the dialogue box, with a running clock. */
+function crewCards(crew) {
+  const box = el('div', 'crew');
+  for (const a of crew.slice(0, 4)) {
+    const card = button(`crew-card ${a.status === 'waiting' ? 'waiting' : ''}`, () => {
+      if (!hasPipeline()) return;
+      if (ui.view !== 'pipeline') setView('pipeline');
+      selectStage({ type: 'agent', id: a.id });
+    });
+    const time = el('span', 'time', clock(a.started));
+    time.dataset.since = a.started;
+    card.append(iconEl(lookOf(a)), el('span', 'n', agentName(a)), time, el('span', 's', a.step || 'Começando'), el('span', 'm', plural(a.tools || 0, 'ação feita', 'ações feitas')));
+    box.append(card);
+  }
+  if (crew.length > 4) box.append(el('span', 'more', `e mais ${crew.length - 4} trabalhando`));
+  return box;
+}
+setInterval(() => {
+  for (const n of document.querySelectorAll('[data-since]')) n.textContent = clock(+n.dataset.since);
+}, 1000);
+
 // ------------------------------------------------------------------ detail
 /** Where the chat is right now, for the hero's label and the dialogue box: whose turn it is and what is going on. */
 function stateOf(d) {
   const listed = ui.chats.find((c) => c.id === d.meta.id);
   const flow = d.pipeline?.flows?.find((f) => f.run);
   const run = flow?.run || null;
-  const busy = d.status ? ['running', 'thinking'].includes(d.status) : !!(d.live || listed?.live);
+  const crew = d.crew || [];
+  const busy = crew.length > 0 || (d.status ? ['running', 'thinking'].includes(d.status) : !!(d.live || listed?.live));
   const turn = userTurn({ run, status: d.status, step: listed?.step, busy });
   const i = run ? STAGES.findIndex((s) => s.key === run.current) : -1;
   const stage = i >= 0 ? `Etapa ${i + 1} de 4: ${STAGES[i].label}` : null;
   if (turn) return { tone: turn.kind === 'merge' ? 'you soft' : 'you', label: 'Sua vez!', title: `Sua vez: ${turn.title}`, text: turn.text, meta: run?.task };
+  if (crew.length) {
+    const many = plural(crew.length, 'agente trabalhando agora', 'agentes trabalhando agora');
+    return { tone: 'busy', label: many, title: [stage, many].filter(Boolean).join(' · '), extra: () => crewCards(crew) };
+  }
   if (busy) return { tone: 'busy', label: 'Trabalhando agora', title: stage || 'Trabalhando agora', text: (run && run.stages[i]?.step) || listed?.step || 'O Claude está trabalhando', meta: 'Você não precisa fazer nada agora' };
   return { tone: 'end', label: 'Fim', title: 'Conversa encerrada', text: d.meta.lastPrompt || d.meta.title, meta: 'Nada pendente. Clique numa placa para ver um pedido.' };
 }
 function sigOf(d) {
   if (!d) return '';
   const last = d.turns[d.turns.length - 1];
-  return [d.meta.id, d.status, JSON.stringify(stateOf(d)), d.turns.length, d.meta.tools, last?.items.length, last?.end, d.live, JSON.stringify(d.pipeline?.flows?.[0]?.run?.stages?.map((s) => s.status + s.step) || '')].join('|');
+  return [d.meta.id, d.status, JSON.stringify(d.crew || ''), JSON.stringify(stateOf(d)), d.turns.length, d.meta.tools, last?.items.length, last?.end, d.live, JSON.stringify(d.pipeline?.flows?.[0]?.run?.stages?.map((s) => s.status + s.step) || '')].join('|');
 }
 function setDetail(d) {
   if (!d || d.meta?.id !== ui.chatId) return;
@@ -3336,7 +3485,10 @@ function setDetail(d) {
   const state = stateOf(d);
   history.setHistory(d, { isLive: !!d.live, state });
   if (d.pipeline) pipeline.setProject(d.pipeline, { state });
-  if (ui.view === 'pipeline' && !hasPipeline()) setView('history');
+  // each chat opens on its pipeline; the history is one click away
+  if (ui.fresh) setView(hasPipeline() ? 'pipeline' : 'history');
+  else if (ui.view === 'pipeline' && !hasPipeline()) setView('history');
+  ui.fresh = false;
   renderStage();
 }
 const hasPipeline = () => !!ui.detail?.pipeline?.flows?.some((f) => f.run);
@@ -3344,6 +3496,7 @@ const hasPipeline = () => !!ui.detail?.pipeline?.flows?.some((f) => f.run);
 async function selectChat(id) {
   if (id === ui.chatId) return;
   ui.chatId = id;
+  ui.fresh = true;
   ui.detail = null;
   ui.detailSig = '';
   ui.turn = null;
@@ -3571,14 +3724,15 @@ function renderStage() {
   $('#views').hidden = !(d && hasPipeline());
   $('#legend-history').hidden = !d || ui.view !== 'history';
   $('#legend-pipeline').hidden = !d || ui.view !== 'pipeline';
-  const inset = d ? $('#drawer').offsetWidth + 24 : 0;
-  history.setInset(inset);
-  pipeline.setInset(inset);
   if (!d) {
     if (ui.chatId) $('#placeholder').firstElementChild.textContent = 'Carregando o histórico…';
     return;
   }
   renderTitle(d);
+  const inset = $('#drawer').offsetWidth + 24;
+  const top = $('#title').offsetTop + $('#title').offsetHeight;
+  history.setInset(inset, top);
+  pipeline.setInset(inset, top);
   if (ui.view === 'pipeline' && d.pipeline) renderPipelineDrawer(d.pipeline);
   else renderHistoryDrawer(d);
 }
@@ -3619,7 +3773,10 @@ function render() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
     if (!ui.chatId && ui.chats.length && matchMedia('(min-width: 901px)').matches) {
-      const first = groupChats(visibleChats(), ui.group)[0]?.chats[0];
+      // open on a pipeline: one being worked on, then one that needs the user, then the latest
+      const list = groupChats(visibleChats(), ui.group).flatMap((g) => g.chats);
+      const withPipe = list.filter((c) => c.pipeline);
+      const first = withPipe.find((c) => c.live) || withPipe.find((c) => chatStatus(c) === 'waiting') || withPipe[0] || list[0];
       if (first) selectChat(first.id);
     }
     const yours = ui.chats.filter((c) => chatStatus(c) === 'waiting').length;

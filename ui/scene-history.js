@@ -170,7 +170,7 @@ export function createHistoryScene(host, { onSelectTurn, onHover } = {}) {
   }
   function announce() {
     const t = selection()?.turn;
-    if (!t) return now ? world.say(now.title, now.text, now.meta, now.tone) : world.say(null);
+    if (!t) return now ? world.say(now.title, now.text, now.meta, now.tone, now.extra?.()) : world.say(null);
     const n = t.tools.length;
     const did = n ? `O Claude fez ${n} ${n === 1 ? 'ação' : 'ações'}` : t.agents.length ? 'O Claude' : 'Só respondeu, sem usar ferramentas';
     const called = t.agents.length ? ` ${n ? 'e ' : ''}chamou ${t.agents.length} ${t.agents.length > 1 ? 'agentes' : 'agente'}` : '';

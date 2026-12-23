@@ -6,7 +6,7 @@ import { createReadStream, readFileSync, existsSync, statSync, openSync, readSyn
 import { join, extname, dirname, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
-import { createState, apply, listProjects, projectDetail, startDemo, effectiveStatus } from '../shared/fleet-core.mjs';
+import { createState, apply, listProjects, projectDetail, startDemo, effectiveStatus, workingAgents } from '../shared/fleet-core.mjs';
 import { historyFromLive } from '../shared/history-core.mjs';
 import { createHistory } from './history.mjs';
 import { HOME, EVENTS } from '../telemetry/common.mjs';
@@ -74,8 +74,10 @@ function liveSessions(now) {
   for (const pr of state.projects.values())
     for (const a of pr.agents.values()) {
       if (a.kind !== 'main') continue;
-      const st = effectiveStatus(a, now);
-      out.set(a.id, { status: st, step: a.step, last: a.last, live: LIVE.has(st), projectId: pr.id });
+      const crew = workingAgents(pr.agents.values(), a.id, now);
+      let st = effectiveStatus(a, now);
+      if (crew.length && st !== 'waiting') st = 'running'; // it goes on in the background
+      out.set(a.id, { crew, status: st, step: a.step, last: a.last, live: LIVE.has(st), projectId: pr.id });
     }
   return out;
 }
@@ -89,13 +91,13 @@ function chatList(now = Date.now()) {
     const l = live.get(c.id);
     // a transcript written in the last 2 minutes counts as active even without our hooks
     c.live = l ? l.live : now - (c.mtime || 0) < 120000;
-    if (l) Object.assign(c, { status: l.status, step: l.step, updated: Math.max(c.updated || 0, l.last) });
+    if (l) Object.assign(c, { crew: l.crew, status: l.status, step: l.step, updated: Math.max(c.updated || 0, l.last) });
   }
   for (const [sid, l] of live) {
     if (seen.has(sid)) continue;
     const d = projectDetail(state, l.projectId, now);
     const h = d && historyFromLive(d, sid);
-    if (h) chats.push({ ...h.meta, live: l.live, status: l.status, step: l.step, source: 'hooks' });
+    if (h) chats.push({ ...h.meta, live: l.live, crew: l.crew, status: l.status, step: l.step, source: 'hooks' });
   }
   return chats;
 }
@@ -106,11 +108,11 @@ function chatDetail(id, now = Date.now()) {
   const fromDisk = DEMO ? null : history.detail(id, now);
   if (fromDisk) {
     if (liveDetail?.flows.some((f) => f.sid === id && f.run)) fromDisk.pipeline = { ...liveDetail, flows: liveDetail.flows.filter((f) => f.sid === id) };
-    return { ...fromDisk, live: live?.live || false, status: live?.status || null };
+    return { ...fromDisk, crew: live?.crew || [], live: live?.live || false, status: live?.status || null };
   }
   if (!liveDetail) return null;
   const h = historyFromLive(liveDetail, id);
-  return h ? { ...h, pipeline: { ...liveDetail, flows: liveDetail.flows.filter((f) => f.sid === id) }, live: live.live, status: live.status } : null;
+  return h ? { ...h, pipeline: { ...liveDetail, flows: liveDetail.flows.filter((f) => f.sid === id) }, crew: live.crew, live: live.live, status: live.status } : null;
 }
 
 // --- push updates -----------------------------------------------------------

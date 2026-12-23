@@ -39,15 +39,17 @@ export function createWorld(host, { paint, pick, onLayout, onClick, onHover }) {
   let zoom = 2; // device pixels per map pixel
   let dpr = 1;
   let rightInset = 0;
+  let topInset = 0;
   let visible = true;
   let labels = [];
+  let talkTop = 0;
   const scale = () => zoom / dpr; // CSS pixels per map pixel
 
   /** Part of the stage that no panel covers, in CSS pixels. */
   function area() {
     const { clientWidth: w, clientHeight: h } = host;
     const wide = w > 700 && rightInset > 0;
-    const top = wide ? 126 : 136;
+    const top = wide ? Math.max(126, topInset + 10) : 136;
     const bottom = !wide ? h * 0.4 + 24 : talk.offsetTop ? h - talk.offsetTop + 12 : 180;
     return { x: 0, y: top, w: Math.max(160, w - (wide ? rightInset : 0)), h: Math.max(120, h - top - bottom) };
   }
@@ -90,12 +92,28 @@ export function createWorld(host, { paint, pick, onLayout, onClick, onHover }) {
     for (const l of labels) l.el.remove();
     labels = list;
     for (const l of list) layer.append(l.el);
+    placeLabels(); // right away: the next frame would show them in the corner first
   }
-  function say(title, text, meta, tone = '') {
+  function placeLabels() {
+    const x = Math.round(cam.x);
+    const y = Math.round(cam.y);
+    const s = scale();
+    for (const l of labels) {
+      const lx = (l.x - x) * s;
+      const ly = (l.y - y) * s;
+      const out = l.hidden || lx < -200 || ly < -120 || lx > host.clientWidth + 200 || ly > host.clientHeight + 120;
+      l.el.style.display = out ? 'none' : '';
+      if (!out) l.el.style.transform = `translate(${Math.round(lx)}px, ${Math.round(ly)}px) translate(-50%, ${l.above ? '-100%' : '0'})`;
+    }
+  }
+  function say(title, text, meta, tone = '', extra = null) {
     talk.hidden = !title;
     talk.className = `dialogue ${tone}`;
     talk.replaceChildren();
     for (const [cls, v] of [['n', title], ['t', text], ['m', meta]]) if (v) talk.append(el('div', cls, v));
+    if (extra) talk.append(extra);
+    // a taller box leaves less room for the map
+    if (talk.offsetTop !== talkTop) (talkTop = talk.offsetTop), visible && host.clientWidth && onLayout?.('size');
   }
 
   // ---------------------------------------------------------------- ground
@@ -213,17 +231,11 @@ export function createWorld(host, { paint, pick, onLayout, onClick, onHover }) {
     const x = Math.round(cam.x);
     const y = Math.round(cam.y);
     g.setTransform(1, 0, 0, 1, 0, 0);
+    g.imageSmoothingEnabled = false; // resizing the canvas turns it back on
     ground(x, y);
     g.setTransform(1, 0, 0, 1, -x, -y);
     paint({ g, t: time, dt, x, y, w: canvas.width, h: canvas.height, hover });
-    const s = scale();
-    for (const l of labels) {
-      const lx = (l.x - x) * s;
-      const ly = (l.y - y) * s;
-      const out = l.hidden || lx < -200 || ly < -120 || lx > host.clientWidth + 200 || ly > host.clientHeight + 120;
-      l.el.style.display = out ? 'none' : '';
-      if (!out) l.el.style.transform = `translate(${Math.round(lx)}px, ${Math.round(ly)}px) translate(-50%, ${l.above ? '-100%' : '0'})`;
-    }
+    placeLabels();
   }
   requestAnimationFrame(loop);
 
@@ -237,9 +249,10 @@ export function createWorld(host, { paint, pick, onLayout, onClick, onHover }) {
     area, scale, setZoom, lookAt, setLabels, say,
     ratio: () => devicePixelRatio || 1,
     setMap: (m) => (map = m),
-    setInset(px) {
-      if (px === rightInset) return;
+    setInset(px, top = 0) {
+      if (px === rightInset && top === topInset) return;
       rightInset = px;
+      topInset = top;
       talk.style.right = `${px + 24}px`;
       layout();
     },

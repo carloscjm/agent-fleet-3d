@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLORS, SPRITES, PEOPLE, spriteRows, iconFor, icon2d, lookOf } from '../ui/pixel.js';
-import { userTurn, createState, apply, projectDetail } from '../shared/fleet-core.mjs';
+import { userTurn, workingAgents, createState, apply, projectDetail } from '../shared/fleet-core.mjs';
 import { chatStatus } from '../shared/history-core.mjs';
 
 test('todo sprite é retangular e só usa cores da paleta', () => {
@@ -72,4 +72,22 @@ test('plano sem aprovação aparece como sua vez na lista, por uma semana', () =
   assert.equal(chatStatus({ needsApproval: true, pipelineStatus: 'partial', updated: Date.now() - day }), 'waiting');
   assert.equal(chatStatus({ needsApproval: true, pipelineStatus: 'partial', updated: Date.now() - 8 * day }), 'done');
   assert.equal(chatStatus({ needsApproval: true, live: true, status: 'running' }), 'working');
+});
+
+test('mostra só os agentes que estão trabalhando agora', () => {
+  const state = createState();
+  const base = { sid: 's1', proj: { id: 'p', name: 'p', root: 'p' } };
+  const t = Date.now();
+  const send = (e, x = {}) => apply(state, { t, e, ...base, ...x });
+  const crew = (now = t) => workingAgents(state.projects.get('p').agents.values(), 's1', now).map((a) => a.id);
+  send('SessionStart');
+  send('SubagentStart', { aid: 'a1', at: 'agent-fleet-3d:engineer' });
+  send('SubagentStart', { aid: 'a2', at: 'Explore', t: t + 1 });
+  assert.deepEqual(crew(), ['a1', 'a2']);
+  send('SubagentStop', { aid: 'a1', at: 'agent-fleet-3d:engineer', msg: 'ok' });
+  assert.deepEqual(crew(), ['a2']);
+  assert.deepEqual(crew(t + 6 * 60000), ['a2'], 'comando demorado com a sessão ativa');
+  send('Stop');
+  assert.deepEqual(crew(), ['a2'], 'continua em segundo plano');
+  assert.deepEqual(crew(t + 6 * 60000), [], 'interrompido: sessão parada e agente em silêncio');
 });
