@@ -595,6 +595,8 @@ export function groupChats(chats, by = 'date', now = Date.now()) {
     let g;
     if (by === 'project') g = { key: c.project?.root || c.project?.name || '-', label: c.project?.name || 'Sem pasta', sub: c.project?.root || '' };
     else if (by === 'none') g = { key: 'all', label: 'Todos os chats' };
+    // c.fav: position among the chats pinned in the Claude desktop app
+    else if (by === 'favorites') g = c.fav != null ? { key: 'fav', label: 'Favoritos', sub: 'Chats fixados no app do Claude, na ordem em que estão lá' } : { key: 'rest', label: 'Outros chats' };
     else if (by === 'status') {
       const st = CHAT_STATUS[STATUS_ORDER[chatStatus(c)]];
       g = { key: st.key, label: st.label, sub: st.hint };
@@ -606,7 +608,10 @@ export function groupChats(chats, by = 'date', now = Date.now()) {
   const out = [...groups.values()];
   if (by === 'date') out.sort((a, b) => a.key.localeCompare(b.key));
   else if (by === 'status') out.sort((a, b) => STATUS_ORDER[a.key] - STATUS_ORDER[b.key]);
-  else out.sort((a, b) => (b.chats[0].updated || 0) - (a.chats[0].updated || 0));
+  else if (by === 'favorites') {
+    out.sort((a, b) => (a.key === 'fav' ? -1 : b.key === 'fav' ? 1 : 0));
+    out.find((g) => g.key === 'fav')?.chats.sort((a, b) => a.fav - b.fav);
+  } else out.sort((a, b) => (b.chats[0].updated || 0) - (a.chats[0].updated || 0));
   return out;
 }
 

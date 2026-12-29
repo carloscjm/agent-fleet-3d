@@ -260,6 +260,7 @@ async function refreshDetail() {
 
 // ------------------------------------------------------------------ data: demo (no server)
 let demo = null;
+const DEMO_FAVS = [5, 1];
 function startLocalDemo() {
   if (demo) return;
   clearInterval(pollTimer);
@@ -281,7 +282,8 @@ function startLocalDemo() {
         if (h) live.push({ ...h.meta, crew, live: status !== 'idle', status, step: f.step, _live: { pid: p.id } });
       }
     }
-    ui.chats = [...live, ...parsed.map((p) => ({ ...p.meta, live: false }))];
+    // the demo has no desktop app to read: two chats stand in for the pinned ones
+    ui.chats = [...live, ...parsed.map((p, i) => ({ ...p.meta, live: false, ...(DEMO_FAVS.includes(i) ? { fav: DEMO_FAVS.indexOf(i) } : {}) }))];
     ui.routes = state.routes;
     render();
     if (ui.chatId && live.some((c) => c.id === ui.chatId)) setDetail(demoDetail(ui.chatId));
@@ -331,6 +333,7 @@ function renderList() {
     box.append(el('div', 'empty', 'Nenhum chat corresponde à busca e ao filtro.'));
     return;
   }
+  if (ui.group === 'favorites' && !ui.chats.some((c) => c.fav != null)) box.append(el('p', 'hint pad', 'Nenhum favorito encontrado. Fixe um chat no app do Claude e ele aparece aqui em instantes.'));
   for (const g of groupChats(list, ui.group)) {
     const sec = el('section', 'group');
     const open = !ui.collapsed.has(g.key);

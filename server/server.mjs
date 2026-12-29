@@ -9,6 +9,7 @@ import { exec } from 'node:child_process';
 import { createState, apply, listProjects, projectDetail, startDemo, effectiveStatus, workingAgents } from '../shared/fleet-core.mjs';
 import { historyFromLive, withTokens } from '../shared/history-core.mjs';
 import { createHistory } from './history.mjs';
+import { createFavorites } from './favorites.mjs';
 import { HOME, EVENTS } from '../telemetry/common.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -68,6 +69,7 @@ if (DEMO) startDemo(ingest, { speed: Number(opt('--speed', 1)) });
 const history = createHistory();
 if (!DEMO) setTimeout(() => history.scan(true), 50);
 const LIVE = new Set(['running', 'thinking', 'waiting', 'error', 'ready']);
+const favorites = createFavorites(); // chats pinned in the Claude desktop app
 
 function liveSessions(now) {
   const out = new Map();
@@ -98,6 +100,10 @@ function chatList(now = Date.now()) {
     const d = projectDetail(state, l.projectId, now);
     const h = d && historyFromLive(d, sid);
     if (h) chats.push({ ...h.meta, live: l.live, crew: l.crew, status: l.status, step: l.step, source: 'hooks' });
+  }
+  if (!DEMO) {
+    const favs = favorites.map();
+    for (const c of chats) if (favs.has(c.id)) c.fav = favs.get(c.id); // position among the favorites
   }
   return chats;
 }

@@ -236,6 +236,51 @@ test('server ties a subagent file to its Agent call through meta.json', async ()
   assert.equal(totalTok(h.tokens('sess-2').agents.ag1), 2222, 'the live view finds the agent by the id in the file name');
 });
 
+test('favorites grouping keeps the order of the app and leaves the rest below', () => {
+  const chats = [
+    { id: 'a', updated: 9 },
+    { id: 'b', updated: 1, fav: 0 },
+    { id: 'c', updated: 8, fav: 2 },
+    { id: 'd', updated: 5 },
+    { id: 'e', updated: 7, fav: 1 },
+  ];
+  const g = groupChats(chats, 'favorites');
+  assert.deepEqual(g.map((x) => x.key), ['fav', 'rest']);
+  assert.equal(g[0].label, 'Favoritos');
+  assert.deepEqual(g[0].chats.map((c) => c.id), ['b', 'e', 'c'], 'pinned order, not date');
+  assert.deepEqual(g[1].chats.map((c) => c.id), ['a', 'd'], 'the rest, newest first');
+  assert.deepEqual(groupChats(chats.filter((c) => c.fav == null), 'favorites').map((x) => x.key), ['rest']);
+});
+
+test('favorites come from the desktop app: starred sessions, in the pinned order', async () => {
+  const { createFavorites } = await import('../server/favorites.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'fleet-fav-'));
+  const sess = join(dir, 'claude-code-sessions', 'acc', 'org');
+  mkdirSync(sess, { recursive: true });
+  const session = (id, cli, extra) => writeFileSync(join(sess, `local_${id}.json`), JSON.stringify({ sessionId: `local_${id}`, cliSessionId: cli, ...extra }));
+  session('1', 'chat-1', { isStarred: true });
+  session('2', 'chat-2', { isStarred: true });
+  session('3', 'chat-3', { isStarred: false }); // unpinned, still in the order list
+  session('4', 'chat-4', {}); // never pinned
+  session('5', 'chat-5', { isStarred: true, lastActivityAt: 50 }); // pinned, missing from the order list
+  session('6', null, { isStarred: true }); // no transcript yet
+  writeFileSync(join(sess, 'local_7.json'), '{ broken');
+  writeFileSync(join(sess, 'scheduled-tasks.json'), JSON.stringify({ isStarred: true, cliSessionId: 'not-a-session' }));
+  writeFileSync(join(dir, 'claude_desktop_config.json'), JSON.stringify({ preferences: { epitaxyPrefs: { 'dframe-local-slice': { pinnedOrder: ['code:local_2', 'code:local_3', 'code:local_1'] } } } }));
+
+  const favs = createFavorites({ dir, ttl: 0 });
+  assert.deepEqual([...favs.map()], [['chat-2', 0], ['chat-1', 1], ['chat-5', 2]]);
+
+  // unpinning in the app is picked up on the next read
+  session('2', 'chat-2', { isStarred: false, pad: 'changed size' });
+  assert.deepEqual([...favs.map()], [['chat-1', 0], ['chat-5', 1]]);
+
+  // the app's files are not ours: a missing folder or an unexpected config is just "no favorites"
+  assert.equal(createFavorites({ dir: join(dir, 'nope') }).map().size, 0);
+  writeFileSync(join(dir, 'claude_desktop_config.json'), '{"preferences":{"epitaxyPrefs":"other shape"}}');
+  assert.deepEqual([...createFavorites({ dir }).map().keys()], ['chat-5', 'chat-1'], 'without the order list, the most recently used first');
+});
+
 test('status grouping puts what needs you first', () => {
   const now = Date.now();
   const metas = demoTranscripts(now).map((t) => parseTranscript(t.lines, { subagents: t.subagents }).meta);

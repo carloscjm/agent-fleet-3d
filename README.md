@@ -10,7 +10,7 @@
 ![Node 18+](https://img.shields.io/badge/node-%E2%89%A518-15304b)
 ![Zero dependências](https://img.shields.io/badge/depend%C3%AAncias-0-138a7d)
 ![94 skills](https://img.shields.io/badge/skills%20TLC-94-c98500)
-![Testes](https://img.shields.io/badge/testes-42%2F42-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.10.0-1b3a59)
+![Testes](https://img.shields.io/badge/testes-44%2F44-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.11.0-1b3a59)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-647d99)
 
 <img src="docs/media/demo.gif" alt="Dashboard: lista de chats à esquerda, o histórico do chat selecionado como uma trilha em pixel art, com placas para os pedidos e itens para cada ação, a visão do pipeline e o agrupamento por status" width="860" />
@@ -105,10 +105,10 @@ A coluna da esquerda lista todos os chats do Claude Code salvos no computador: a
 | Controle | O que faz |
 | --- | --- |
 | **Buscar chats** | Procura no título, no projeto, na branch, nos prompts e nas skills usadas. Ignora acentos |
-| **Agrupar** | Por data (Hoje, Ontem, Últimos 7 dias, Últimos 30 dias, meses), por projeto, **por status** ou sem grupos. Clique no nome do grupo para recolher |
+| **Agrupar** | Por data (Hoje, Ontem, Últimos 7 dias, Últimos 30 dias, meses), por projeto, **por status**, **por favoritos** ou sem grupos. Clique no nome do grupo para recolher |
 | **Mostrar** | Todos, só os ativos agora, só os que rodaram o pipeline, só os que não rodaram, ou só os que tiveram erros |
 
-A escolha de agrupamento e filtro fica salva no navegador. Cada chat mostra o status dele em uma etiqueta colorida. No agrupamento **Por status**, os grupos aparecem nesta ordem, primeiro o que precisa de você:
+A escolha de agrupamento e filtro fica salva no navegador. Cada chat mostra o status dele em uma etiqueta colorida. No agrupamento **Por favoritos**, os chats fixados no app do Claude ficam no topo, na ordem em que estão lá, e os outros vêm abaixo; o painel só lê essa lista dos arquivos do app, e fixar ou desafixar continua sendo feito nele. No agrupamento **Por status**, os grupos aparecem nesta ordem, primeiro o que precisa de você:
 
 | Status | Quando |
 | --- | --- |
