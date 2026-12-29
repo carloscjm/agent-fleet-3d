@@ -396,6 +396,28 @@ button { font: inherit; color: inherit; }
 .agent-row .m { font-size: 11.5px; color: var(--ink-3); }
 .flow-head.static { cursor: default; }
 
+/* ---------- tokens ---------- */
+.tokens { border: 1px solid var(--line); margin: 2px 4px 10px; padding: 4px 8px 8px; background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
+.tokens .sub-h { margin: 4px 0 2px; }
+.tok-total { margin: 0 0 6px; font-size: 13px; color: var(--ink-2); }
+.tok-total b { font: 600 15px/1.3 var(--font-head); color: var(--focus); margin-right: 4px; }
+.tok-split, .tok-kinds { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; margin: 0; font-size: 13px; }
+.tok-split dt, .tok-kinds dt { color: var(--ink-2); }
+.tok-split dd, .tok-kinds dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.tok-kinds { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12px; }
+.tok-kinds dt, .tok-kinds dd { color: var(--ink-3); }
+.tok-agents { margin-top: 8px; }
+.tok-agents summary { cursor: pointer; font-size: 12.5px; color: var(--ink-2); }
+.tok-agent { grid-template-columns: 22px minmax(0, 1fr) auto; padding: 6px 2px; }
+.tok-agent .ic { grid-row: span 2; }
+.tok-agent .k { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.tok-agent .s { grid-column: 2 / -1; }
+.tokens .how { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); }
+.tokens .hint { margin: 6px 0 0; }
+.tok-line { margin: 4px 0 6px; font-size: 12.5px; color: var(--ink-2); }
+.hint.tok-line { margin: 4px 4px; color: var(--ink-3); }
+.agent-row .m.tok { color: var(--ink-2); }
+
 /* ---------- hover tooltip ---------- */
 .tip {
   max-width: 270px; pointer-events: none !important; z-index: 5;
@@ -1300,7 +1322,7 @@ function startDemo(emit, { speed = 1, rand = Math.random } = {}) {
 
 return { ACTIVE_WINDOW_MS, STALE_MS, SUB_LINGER_MS, STAGES, stageOf, supportLabel, verdictOf, baseMoved, createState, apply, effectiveStatus, workingAgents, userTurn, listProjects, projectDetail, startDemo };
 })();
-const { MAX_TOOLS_PER_HISTORY, stepCategory, hashId, promptText, parseTranscript, outcomeOf, toEvents, pipelineOf, historyFromLive, dateGroup, filterChats, CHAT_STATUS, chatStatus, groupChats } = (() => {
+const { MAX_TOOLS_PER_HISTORY, stepCategory, hashId, noTok, usageTok, addTok, totalTok, splitTok, fmtTokens, promptText, parseTranscript, withTokens, outcomeOf, toEvents, pipelineOf, historyFromLive, dateGroup, filterChats, CHAT_STATUS, chatStatus, groupChats } = (() => {
 // Isomorphic reader for Claude Code session transcripts (~/.claude/projects/<proj>/<session>.jsonl).
 // Turns a transcript into: meta (for the chat list), turns (for the history map) and hook-shaped
 // events (fed to the fleet reducer to rebuild the pipeline view of sessions that never ran our hooks).
@@ -1324,6 +1346,72 @@ function hashId(s) {
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
   return h.toString(16).padStart(8, '0');
+}
+
+// ---------------------------------------------------------------------------
+// Tokens. A model call (one API response) is saved as several lines, one per content block, and
+// every line repeats the usage of the whole call: calls are counted once, by message id.
+// in: new input · out: output · cw: written to the prompt cache · cr: read from the prompt cache.
+const TOK_FIELDS = ['in', 'out', 'cw', 'cr'];
+const noTok = () => ({ in: 0, out: 0, cw: 0, cr: 0 });
+const int = (v) => (Number.isFinite(v) && v > 0 ? Math.round(v) : 0);
+function usageTok(u) {
+  if (!u || typeof u !== 'object') return noTok();
+  return { in: int(u.input_tokens), out: int(u.output_tokens), cw: int(u.cache_creation_input_tokens), cr: int(u.cache_read_input_tokens) };
+}
+/** Adds b into a (and returns a). */
+function addTok(a, b) {
+  if (b) for (const f of TOK_FIELDS) a[f] += b[f] || 0;
+  return a;
+}
+const totalTok = (k) => (k ? TOK_FIELDS.reduce((n, f) => n + (k[f] || 0), 0) : 0);
+/** Splits a call between the n actions it asked for, keeping the sum exact. */
+function splitTok(k, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const part = noTok();
+    for (const f of TOK_FIELDS) part[f] = Math.floor(k[f] / n) + (i < k[f] % n ? 1 : 0);
+    out.push(part);
+  }
+  return out;
+}
+/** "875", "152,4 mil", "1,25 mi". */
+function fmtTokens(n) {
+  const v = int(n);
+  const dec = (x, d) => x.toFixed(d).replace(/\.?0+$/, '').replace('.', ',');
+  if (v < 1000) return String(v);
+  if (v < 999950) return `${dec(v / 1e3, 1)} mil`;
+  return `${dec(v / 1e6, 2)} mi`;
+}
+
+/** The model calls of one transcript. */
+function callLedger() {
+  const calls = new Map();
+  let anon = 0;
+  return {
+    calls,
+    /** Registers an assistant line and returns its call, or null when the line carries no usage. */
+    see(l) {
+      const u = l.message?.usage;
+      if (!u || typeof u !== 'object') return null;
+      const id = l.message.id || l.requestId || `anon-${anon++}`;
+      let c = calls.get(id);
+      if (!c) calls.set(id, (c = { tok: noTok(), refs: [], turn: null }));
+      const k = usageTok(u);
+      for (const f of TOK_FIELDS) c.tok[f] = Math.max(c.tok[f], k[f]); // a line written mid-stream may have partial numbers
+      return c;
+    },
+    /** Gives each action its share of the call that asked for it and returns the sum of all calls. */
+    settle() {
+      const sum = noTok();
+      for (const c of calls.values()) {
+        addTok(sum, c.tok);
+        if (c.turn) addTok(c.turn.tok, c.tok);
+        splitTok(c.tok, c.refs.length).forEach((part, i) => (c.refs[i].tok = part));
+      }
+      return sum;
+    },
+  };
 }
 
 function textOf(content) {
@@ -1364,21 +1452,26 @@ function resultText(block) {
 
 function parseSubagent(lines) {
   let prompt = null;
+  let agentId = null;
   const tools = [];
   const byId = new Map();
+  const ledger = callLedger();
   for (const l of lines) {
     if (!l || typeof l !== 'object') continue;
     const t = ts(l.timestamp);
+    if (l.agentId && !agentId) agentId = l.agentId;
     if (l.type === 'user' && prompt === null) {
       const c = l.message?.content;
       if (!(Array.isArray(c) && c.some((b) => b?.type === 'tool_result'))) prompt = textOf(c).trim();
     }
     if (l.type === 'assistant' && Array.isArray(l.message?.content)) {
+      const call = ledger.see(l);
       for (const b of l.message.content) {
         if (b?.type !== 'tool_use') continue;
         const tool = { id: b.id, name: b.name, step: summarize(b.name, b.input), cat: category(b.name, b.input), t, skill: skillOf(b.name, b.input) };
         tools.push(tool);
         byId.set(b.id, tool);
+        call?.refs.push(tool);
       }
     }
     if (l.type === 'user' && Array.isArray(l.message?.content)) {
@@ -1392,12 +1485,15 @@ function parseSubagent(lines) {
       }
     }
   }
-  return { prompt: prompt || '', tools };
+  const calls = ledger.calls.size;
+  return { prompt: prompt || '', tools, agentId, used: calls ? ledger.settle() : null, calls };
 }
 
 /**
  * @param lines   parsed JSONL objects of the main session file
- * @param options { subagents: Array<lines[]>, project: {id,name,root} }
+ * @param options { subagents: Array<lines[] | { lines, toolUseId, agentId }>, project: {id,name,root} }
+ *                toolUseId (from agent-<id>.meta.json) ties a subagent transcript to the Agent call that created it.
+ * @returns { meta, turns, events, tokens } tokens is the index withTokens() reads, or null when the transcript has no usage.
  */
 function parseTranscript(lines, options = {}) {
   const meta = {
@@ -1419,13 +1515,16 @@ function parseTranscript(lines, options = {}) {
     pipeline: false,
     stages: [],
     skills: [],
+    tokens: null,
   };
   const turns = [];
   const toolById = new Map();
   let turn = null;
   const skills = new Set();
+  const ledger = callLedger(); // calls of the main conversation
+  const inline = callLedger(); // subagent calls that older versions keep in the same file
   const newTurn = (t, prompt) => {
-    turn = { n: turns.length, t, prompt, tools: [], agents: [], items: [], reply: null, end: t };
+    turn = { n: turns.length, t, prompt, tools: [], agents: [], items: [], reply: null, end: t, tok: noTok() };
     turns.push(turn);
     return turn;
   };
@@ -1437,7 +1536,11 @@ function parseTranscript(lines, options = {}) {
     if (l.type === 'ai-title' && l.aiTitle) meta.aiTitle = l.aiTitle;
     if (l.type === 'summary' && l.summary && !meta.aiTitle) meta.aiTitle = l.summary;
     if (l.type === 'cost-state' && typeof l.totalCostUSD === 'number') meta.cost = l.totalCostUSD;
-    if (l.isSidechain) continue; // older versions keep subagent lines inline; their outcome is read from the main chain
+    if (l.isSidechain) {
+      // older versions keep subagent lines inline; their outcome is read from the main chain
+      if (l.type === 'assistant') inline.see(l);
+      continue;
+    }
     const t = ts(l.timestamp);
     if (t) {
       if (!meta.created || t < meta.created) meta.created = t;
@@ -1457,6 +1560,8 @@ function parseTranscript(lines, options = {}) {
     }
     if (l.type === 'assistant' && Array.isArray(l.message?.content)) {
       if (!turn) newTurn(t, null);
+      const call = ledger.see(l);
+      if (call && !call.turn) call.turn = turn;
       for (const b of l.message.content) {
         if (!b) continue;
         if (b.type === 'text' && b.text?.trim()) turn.reply = clip(b.text, 400);
@@ -1465,10 +1570,12 @@ function parseTranscript(lines, options = {}) {
         if (b.name === 'Agent' || b.name === 'Task') {
           const type = input.subagent_type || 'general-purpose';
           const stage = stageOf(type);
-          const agent = { id: b.id, type, stage, desc: clip(input.description || input.prompt, 80), prompt: String(input.prompt || ''), t, end: null, err: null, result: null, verdict: null, tools: [] };
+          // tok: share of the call that delegated · used: what the agent itself spent (its own transcript)
+          const agent = { id: b.id, type, stage, desc: clip(input.description || input.prompt, 80), prompt: String(input.prompt || ''), t, end: null, err: null, result: null, verdict: null, tools: [], used: null };
           turn.agents.push(agent);
           turn.items.push({ kind: 'agent', ref: agent });
           toolById.set(b.id, agent);
+          call?.refs.push(agent);
           meta.agents++;
           if (stage) {
             meta.pipeline = true;
@@ -1480,6 +1587,7 @@ function parseTranscript(lines, options = {}) {
           turn.tools.push(tool);
           turn.items.push({ kind: 'tool', ref: tool });
           toolById.set(b.id, tool);
+          call?.refs.push(tool);
           meta.tools++;
         }
       }
@@ -1507,13 +1615,82 @@ function parseTranscript(lines, options = {}) {
 
   // Attach subagent transcripts (newer versions store them in <session>/subagents/*.jsonl).
   const allAgents = turns.flatMap((x) => x.agents);
-  for (const subLines of options.subagents || []) {
-    const sub = parseSubagent(subLines);
-    const key = sub.prompt.slice(0, 160);
-    const a = allAgents.find((x) => !x.tools.length && x.prompt && (x.prompt.trim().slice(0, 160) === key || (key && x.prompt.includes(key.slice(0, 80)))));
-    if (a) {
-      a.tools = sub.tools;
-      for (const tl of sub.tools) if (tl.skill) skills.add(tl.skill);
+  const agentById = new Map(allAgents.map((a) => [a.id, a]));
+  const taken = new Set();
+  const ownerOf = new Map(); // tool call inside a subagent → the agent of the main conversation it belongs to
+  const other = { n: 0, tok: noTok() }; // subagent transcripts that no Agent call of this chat explains
+  let subCalls = 0;
+  let loose = [];
+  const attach = (a, sub) => {
+    taken.add(a);
+    a.tools = sub.tools;
+    a.used = sub.used;
+    if (sub.agentId) a.agentId = sub.agentId;
+    for (const tl of sub.tools) {
+      ownerOf.set(tl.id, a);
+      if (tl.skill) skills.add(tl.skill);
+    }
+  };
+  for (const src of options.subagents || []) {
+    const given = Array.isArray(src) ? { lines: src } : src || {};
+    const sub = parseSubagent(given.lines || []);
+    if (!sub.agentId && given.agentId) sub.agentId = given.agentId;
+    subCalls += sub.calls;
+    let a = given.toolUseId ? agentById.get(given.toolUseId) : null;
+    if (a && taken.has(a)) a = null;
+    if (!a && !given.toolUseId) {
+      const key = sub.prompt.slice(0, 160);
+      a = allAgents.find((x) => !taken.has(x) && !x.tools.length && x.prompt && (x.prompt.trim().slice(0, 160) === key || (key && x.prompt.includes(key.slice(0, 80)))));
+    }
+    if (a) attach(a, sub);
+    else loose.push({ ...sub, toolUseId: given.toolUseId || null });
+  }
+  // An agent called by another agent counts for the one of the main conversation that started the chain.
+  for (let moved = true; moved && loose.length; ) {
+    moved = false;
+    const rest = [];
+    for (const sub of loose) {
+      const a = sub.toolUseId ? ownerOf.get(sub.toolUseId) : null;
+      if (!a) {
+        rest.push(sub);
+        continue;
+      }
+      moved = true;
+      if (sub.used) a.used = addTok(a.used || noTok(), sub.used);
+      for (const tl of sub.tools) ownerOf.set(tl.id, a);
+    }
+    loose = rest;
+  }
+  for (const sub of loose) {
+    if (!sub.used) continue;
+    other.n++;
+    addTok(other.tok, sub.used);
+  }
+  if (inline.calls.size) {
+    other.n++;
+    subCalls += inline.calls.size;
+    addTok(other.tok, inline.settle());
+  }
+
+  const mainTok = ledger.settle();
+  const agentsTok = addTok(noTok(), other.tok);
+  for (const a of allAgents) addTok(agentsTok, a.used);
+  const calls = ledger.calls.size + subCalls;
+  let tokens = null;
+  if (calls) {
+    // Without options.subagents (the chat list), "agents" only has what the main file itself holds.
+    meta.tokens = { total: addTok(addTok(noTok(), mainTok), agentsTok), main: mainTok, agents: agentsTok, calls, other: other.n ? other : null };
+    tokens = { agents: { [meta.id || 'session']: mainTok }, tools: {} };
+    for (const x of turns) {
+      for (const tl of x.tools) if (tl.tok) tokens.tools[tl.id] = tl.tok;
+      for (const a of x.agents) {
+        if (a.tok) tokens.tools[a.id] = a.tok;
+        if (a.used) {
+          tokens.agents[a.id] = a.used;
+          if (a.agentId) tokens.agents[a.agentId] = a.used;
+        }
+        for (const tl of a.tools) if (tl.tok) tokens.tools[tl.id] = tl.tok;
+      }
     }
   }
   meta.skills = [...skills];
@@ -1521,7 +1698,30 @@ function parseTranscript(lines, options = {}) {
   Object.assign(meta, outcomeOf(turns));
   const project = options.project || { id: hashId(meta.cwd || meta.id || 'x'), name: (meta.cwd || '').split(/[/\\]/).filter(Boolean).pop() || 'sem pasta', root: meta.cwd || '' };
   meta.project = project;
-  return { meta, turns, events: toEvents(meta, turns, project) };
+  return { meta, turns, events: toEvents(meta, turns, project), tokens };
+}
+
+/**
+ * Adds token numbers to a pipeline view (the shape projectDetail returns): what each agent spent,
+ * what each step cost and the sum of each stage. index: the `tokens` of parseTranscript.
+ * Agents are found by the id of the Agent call (history) or by the agent id of the hooks (live).
+ */
+function withTokens(detail, index) {
+  if (!detail || !index) return detail;
+  const agents = detail.agents.map((a) => {
+    const steps = a.steps.map((s) => (s.id && index.tools[s.id] ? { ...s, tok: index.tools[s.id] } : s));
+    const used = index.agents[a.id];
+    return used ? { ...a, steps, used } : { ...a, steps };
+  });
+  const flows = detail.flows.map((f) => {
+    if (!f.run) return f;
+    const stages = f.run.stages.map((s) => {
+      const spent = (s.history || []).map((h) => index.agents[h.id]).filter(Boolean);
+      return spent.length ? { ...s, used: spent.reduce(addTok, noTok()) } : s;
+    });
+    return { ...f, run: { ...f.run, stages } };
+  });
+  return { ...detail, agents, flows };
 }
 
 /** How the chat ended: pipeline result (complete/blocked/partial) and errors in the last request. */
@@ -1572,8 +1772,8 @@ function toEvents(meta, turns, proj) {
   return out.sort((a, b) => a.t - b.t);
 }
 
-/** Pipeline view (same shape as projectDetail) for one session, rebuilt from its events. */
-function pipelineOf(events, sid, now) {
+/** Pipeline view (same shape as projectDetail) for one session, rebuilt from its events. tokens: optional index of parseTranscript. */
+function pipelineOf(events, sid, now, tokens = null) {
   const st = createState();
   for (const ev of events) apply(st, ev);
   const pid = events[0]?.proj?.id;
@@ -1581,7 +1781,7 @@ function pipelineOf(events, sid, now) {
   if (!d) return null;
   // History is not "live": keep finished stages finished even when old.
   d.flows = d.flows.filter((f) => f.sid === sid).map((f) => ({ ...f, label: 'Seu pedido' }));
-  return d;
+  return withTokens(d, tokens);
 }
 
 /** History built from live reducer data, for sessions that only exist as hook events (demo, other dirs). */
@@ -1736,7 +1936,7 @@ function groupChats(chats, by = 'date', now = Date.now()) {
 }
 
 
-return { MAX_TOOLS_PER_HISTORY, stepCategory, hashId, promptText, parseTranscript, outcomeOf, toEvents, pipelineOf, historyFromLive, dateGroup, filterChats, CHAT_STATUS, chatStatus, groupChats };
+return { MAX_TOOLS_PER_HISTORY, stepCategory, hashId, noTok, usageTok, addTok, totalTok, splitTok, fmtTokens, promptText, parseTranscript, withTokens, outcomeOf, toEvents, pipelineOf, historyFromLive, dateGroup, filterChats, CHAT_STATUS, chatStatus, groupChats };
 })();
 const { demoTranscripts } = (() => {
 // Demo chat history: realistic transcripts in the same JSONL shape Claude Code writes,
@@ -1809,34 +2009,45 @@ const STAGE_TOOLS = {
 
 function demoTranscripts(now = Date.now(), seed = 7) {
   const r = rng(seed);
+  const ru = rng(seed + 1009); // usage has its own sequence, so the demo story stays the same
   const pick = (a) => a[Math.floor(r() * a.length)];
   let uid = 0;
   const id = (p) => `${p}_${(uid++).toString(36)}`;
+  // One model call: it reads the conversation so far from the cache, writes the new part and answers.
+  const reply = (ctx, content) => {
+    const wrote = 300 + Math.floor(ru() * 2500);
+    const out = 60 + Math.floor(ru() * 700);
+    const usage = { input_tokens: 2 + Math.floor(ru() * 10), output_tokens: out, cache_creation_input_tokens: wrote, cache_read_input_tokens: ctx.size };
+    ctx.size += wrote + out;
+    return { id: id('msg'), role: 'assistant', content, usage };
+  };
   return CHATS.map(([pi, hoursAgo, title, kind, prompts], ci) => {
     const p = PROJECTS[pi];
     const sid = `demo-${ci.toString().padStart(2, '0')}-${Math.floor(r() * 1e8).toString(16)}`;
     let t = now - hoursAgo * 3600e3;
     const lines = [];
     const subagents = [];
+    const ctx = { size: 18000 + Math.floor(ru() * 6000) };
     const common = () => ({ sessionId: sid, cwd: p.root, gitBranch: p.branch, entrypoint: 'claude-desktop', timestamp: new Date(t).toISOString() });
     const tick = (s) => (t += (s + r() * s) * 1000);
     const user = (text) => lines.push({ type: 'user', origin: { kind: 'human' }, message: { role: 'user', content: text }, ...common() });
     const tool = (name, input, err = false) => {
       const tid = id('toolu');
-      lines.push({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: tid, name, input }] }, ...common() });
+      lines.push({ type: 'assistant', message: reply(ctx, [{ type: 'tool_use', id: tid, name, input }]), ...common() });
       tick(name === 'Bash' ? 6 : 2);
       lines.push({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: tid, content: err ? 'Error: exit code 1' : 'ok', is_error: err }] }, ...common() });
     };
-    const say = (text) => lines.push({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text }] }, ...common() });
+    const say = (text) => lines.push({ type: 'assistant', message: reply(ctx, [{ type: 'text', text }]), ...common() });
     const agent = (type, desc, result, tools) => {
       const tid = id('toolu');
       const prompt = `${desc}. Pasta: .agent-pipeline/${sid}/`;
-      lines.push({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: tid, name: 'Agent', input: { subagent_type: type, description: desc, prompt } }] }, ...common() });
+      lines.push({ type: 'assistant', message: reply(ctx, [{ type: 'tool_use', id: tid, name: 'Agent', input: { subagent_type: type, description: desc, prompt } }]), ...common() });
       const sub = [{ type: 'user', message: { role: 'user', content: prompt }, sessionId: sid, timestamp: new Date(t).toISOString(), isSidechain: true }];
+      const own = { size: 12000 + Math.floor(ru() * 4000) }; // each agent starts with its own, smaller context
       for (const [name, input] of tools) {
         const sid2 = id('toolu');
         tick(4);
-        sub.push({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: sid2, name, input }] }, sessionId: sid, timestamp: new Date(t).toISOString(), isSidechain: true });
+        sub.push({ type: 'assistant', message: reply(own, [{ type: 'tool_use', id: sid2, name, input }]), sessionId: sid, timestamp: new Date(t).toISOString(), isSidechain: true });
         tick(3);
         const fail = name === 'Bash' && r() < 0.12;
         sub.push({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: sid2, content: fail ? 'exit code 1' : 'ok', is_error: fail }] }, sessionId: sid, timestamp: new Date(t).toISOString(), isSidechain: true });
@@ -3250,6 +3461,59 @@ function pipeBar(stages, compact) {
 const money = (v) => (v == null ? null : `US$ ${v.toFixed(2).replace('.', ',')}`);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+// ------------------------------------------------------------------ tokens
+const TOK_KINDS = [['in', 'Entrada nova'], ['out', 'Saída'], ['cw', 'Gravado no cache'], ['cr', 'Lido do cache']];
+/** "1,2 mi tokens", or null when the chat has no usage on disk (live-only and demo sessions). */
+const tokText = (k) => (totalTok(k) ? `${fmtTokens(totalTok(k))} tokens` : null);
+/** The four kinds, in full numbers, for the hover text. */
+const tokTitle = (k) => (totalTok(k) ? TOK_KINDS.map(([f, name]) => `${name}: ${(k[f] || 0).toLocaleString('pt-BR')}`).join('\n') : '');
+/** What a request spent: the main conversation plus the agents it called. */
+const turnTok = (t) => t.agents.reduce((sum, a) => addTok(sum, a.used), addTok(noTok(), t.tok));
+
+/** Chat total, who spent it (Claude and each helper agent) and the four kinds of token. */
+function tokenPanel(d) {
+  const k = d.meta.tokens;
+  const box = el('section', 'tokens');
+  box.append(el('p', 'sub-h', 'Tokens gastos neste chat'));
+  const total = el('p', 'tok-total');
+  total.append(el('b', null, fmtTokens(totalTok(k.total))), document.createTextNode(` tokens em ${plural(k.calls, 'chamada ao modelo', 'chamadas ao modelo')}`));
+  total.title = tokTitle(k.total);
+  box.append(total);
+
+  const dl = el('dl', 'tok-split');
+  const row = (name, tok) => {
+    const dd = el('dd', null, fmtTokens(totalTok(tok)));
+    dd.title = tokTitle(tok);
+    dl.append(el('dt', null, name), dd);
+  };
+  const agents = d.turns.flatMap((t) => t.agents.map((a) => ({ a, n: t.n }))).filter((x) => totalTok(x.a.used));
+  row('Claude, na conversa principal', k.main);
+  if (totalTok(k.agents)) row(agents.length ? plural(agents.length + (k.other?.n || 0), 'agente ajudante', 'agentes ajudantes') : 'Agentes ajudantes', k.agents);
+  box.append(dl);
+
+  const kinds = el('dl', 'tok-kinds');
+  for (const [f, name] of TOK_KINDS) kinds.append(el('dt', null, name), el('dd', null, fmtTokens(k.total[f])));
+  box.append(kinds);
+
+  if (agents.length) {
+    const det = el('details', 'tok-agents');
+    det.open = !!ui.tokOpen;
+    det.addEventListener('toggle', () => (ui.tokOpen = det.open));
+    det.append(el('summary', null, 'Quanto cada agente gastou'));
+    const ul = el('ul', 'agents');
+    for (const { a, n } of agents.sort((x, y) => totalTok(y.a.used) - totalTok(x.a.used))) {
+      const b = button('agent-btn tok-agent', () => selectTurn(n), iconEl(lookOf(a)), el('span', 'n', agentName(a)), el('span', 'k', fmtTokens(totalTok(a.used))), el('span', 's', `${a.desc || ''} · pedido nº ${n + 1}`));
+      b.title = tokTitle(a.used);
+      ul.append(item(b));
+    }
+    det.append(ul);
+    box.append(det);
+  }
+  if (k.other && agents.length) box.append(el('p', 'hint', `Fora da lista: ${plural(k.other.n, 'agente', 'agentes')} sem ligação com um pedido deste chat, ${tokText(k.other.tok)}.`));
+  box.append(el('p', 'how', 'O total soma tudo o que o modelo leu e escreveu em cada chamada, inclusive o cache. Cada ação mostra os tokens da chamada que a pediu; quando uma chamada pede várias ações, o valor é dividido igualmente entre elas.'));
+  return box;
+}
+
 // ------------------------------------------------------------------ data: live server
 async function getJSON(url) {
   const r = await fetch(url, { cache: 'no-store' });
@@ -3326,7 +3590,7 @@ function startLocalDemo() {
 function demoDetail(id) {
   const now = Date.now();
   const p = demo.parsed.find((x) => x.meta.id === id);
-  if (p) return { meta: p.meta, turns: p.turns, pipeline: p.meta.pipeline ? pipelineOf(p.events, id, now) : null, live: false };
+  if (p) return { meta: p.meta, turns: p.turns, pipeline: p.meta.pipeline ? pipelineOf(p.events, id, now, p.tokens) : null, live: false };
   const c = ui.chats.find((x) => x.id === id);
   if (!c?._live) return null;
   const d = projectDetail(demo.state, c._live.pid, now);
@@ -3474,7 +3738,7 @@ function stateOf(d) {
 function sigOf(d) {
   if (!d) return '';
   const last = d.turns[d.turns.length - 1];
-  return [d.meta.id, d.status, JSON.stringify(d.crew || ''), JSON.stringify(stateOf(d)), d.turns.length, d.meta.tools, last?.items.length, last?.end, d.live, JSON.stringify(d.pipeline?.flows?.[0]?.run?.stages?.map((s) => s.status + s.step) || '')].join('|');
+  return [d.meta.id, d.status, JSON.stringify(d.crew || ''), JSON.stringify(stateOf(d)), d.turns.length, d.meta.tools, totalTok(d.meta.tokens?.total), last?.items.length, last?.end, d.live, JSON.stringify(d.pipeline?.flows?.[0]?.run?.stages?.map((s) => s.status + s.step) || '')].join('|');
 }
 function setDetail(d) {
   if (!d || d.meta?.id !== ui.chatId) return;
@@ -3543,6 +3807,7 @@ function renderTitle(d) {
     const ch = el('span', `chip ${cls}`);
     ch.append(el('b', null, String(b)), document.createTextNode(' ' + text));
     chips.append(ch);
+    return ch;
   };
   const cs = CHAT_STATUS.find((x) => x.key === chatStatus({ ...m, live: d.live, status: d.status }));
   if (cs) chip(`st ${(BADGE[cs.key] || ['idle'])[0]}`, '●', cs.label.toLowerCase());
@@ -3551,6 +3816,7 @@ function renderTitle(d) {
   chip('', acts, acts === 1 ? 'ação' : 'ações');
   if (m.agents) chip('', m.agents, m.agents === 1 ? 'agente ajudante' : 'agentes ajudantes');
   if (m.errors) chip('error', m.errors, m.errors === 1 ? 'erro' : 'erros');
+  if (totalTok(m.tokens?.total)) chip('', fmtTokens(totalTok(m.tokens.total)), 'tokens').title = tokTitle(m.tokens.total);
   if (m.cost != null) chip('', money(m.cost), '');
 }
 
@@ -3573,11 +3839,12 @@ function renderHistoryDrawer(d) {
     li.dataset.turn = t.n;
     const on = t.n === sel;
     const errs = t.tools.filter((x) => x.err).length;
-    const b = button('turn-btn' + (on ? ' on' : ''), () => selectTurn(t.n), el('span', 'tn', String(t.n + 1)), el('span', 'tp', t.prompt || '(início da conversa)'), el('span', 'tm', [plural(turnActions(t), 'ação', 'ações'), t.agents.length ? plural(t.agents.length, 'agente', 'agentes') : null, errs ? plural(errs, 'erro', 'erros') : null, ago(t.t)].filter(Boolean).join(' · ')));
+    const b = button('turn-btn' + (on ? ' on' : ''), () => selectTurn(t.n), el('span', 'tn', String(t.n + 1)), el('span', 'tp', t.prompt || '(início da conversa)'), el('span', 'tm', [plural(turnActions(t), 'ação', 'ações'), t.agents.length ? plural(t.agents.length, 'agente', 'agentes') : null, errs ? plural(errs, 'erro', 'erros') : null, tokText(turnTok(t)), ago(t.t)].filter(Boolean).join(' · ')));
     li.append(b);
     if (on) li.append(turnDetail(t));
     ol.append(li);
   }
+  if (totalTok(m.tokens?.total)) body.append(tokenPanel(d), el('p', 'sub-h', 'Pedido a pedido'));
   body.append(ol);
 }
 
@@ -3590,6 +3857,13 @@ function turnDetail(t) {
   if (t.tools.length) {
     const sum = actionSummary(t.tools);
     if (sum) box.append(el('p', 'summary', sum));
+  }
+  const spent = turnTok(t);
+  if (totalTok(spent)) {
+    const helpers = totalTok(spent) - totalTok(t.tok);
+    const p = el('p', 'tok-line', `Este pedido gastou ${tokText(spent)}${helpers ? `: ${fmtTokens(totalTok(t.tok))} do Claude e ${fmtTokens(helpers)} dos agentes` : ''}.`);
+    p.title = tokTitle(spent);
+    box.append(p);
   }
   if (t.reply) {
     box.append(el('p', 'sub-h', 'O que o Claude respondeu'));
@@ -3607,6 +3881,11 @@ function turnDetail(t) {
       else if (a.result) b.append(el('span', 's', a.result));
       if (a.end && a.t) b.append(el('span', 'm', [plural(a.tools.length, 'ação', 'ações'), dur(a.end - a.t)].filter(Boolean).join(' em ')));
       else if (!a.end) b.append(el('span', 'm', 'Ainda trabalhando…'));
+      if (totalTok(a.used)) {
+        const k = el('span', 'm tok', `Gastou ${tokText(a.used)}${a.end ? '' : ' até agora'}`);
+        k.title = tokTitle(a.used);
+        b.append(k);
+      }
       ul.append(item(b));
     }
     box.append(ul);
@@ -3626,7 +3905,9 @@ function stepList(steps) {
     const li = el('li', s.err || s.st === 'error' ? 'error' : s.st === 'running' ? 'running' : 'done');
     li.append(iconEl(s.err || s.st === 'error' ? 'error' : iconKey(cat)));
     const txt = el('div', 'txt');
-    txt.append(el('div', 't', s.step), el('div', 'm', [KIND_PT[cat] || 'Ação', s.st === 'running' ? 'agora' : null, s.ms != null ? secs(s.ms) : null].filter(Boolean).join(' · ')));
+    const m = el('div', 'm', [KIND_PT[cat] || 'Ação', s.st === 'running' ? 'agora' : null, s.ms != null ? secs(s.ms) : null, tokText(s.tok)].filter(Boolean).join(' · '));
+    m.title = tokTitle(s.tok);
+    txt.append(el('div', 't', s.step), m);
     if (s.err) txt.append(el('div', 'err', `Deu erro: ${s.err}`));
     li.append(txt);
     tl.append(li);
@@ -3647,13 +3928,14 @@ function renderPipelineDrawer(det) {
     const def = STAGES.find((x) => x.key === ui.sel.key);
     const h3 = el('h3', 'with-ic');
     h3.append(iconEl(def.key), document.createTextNode(def.label));
-    head.append(back(), h3, el('p', null, STAGE_DESC[def.key]), el('p', 'how', `Situação: ${(s ? STAGE_PT[s.status] : 'Aguardando').toLowerCase()}${s?.dur && s.status !== 'pending' ? `, levou ${dur(s.dur)}` : ''}.`));
+    head.append(back(), h3, el('p', null, STAGE_DESC[def.key]), el('p', 'how', `Situação: ${(s ? STAGE_PT[s.status] : 'Aguardando').toLowerCase()}${s?.dur && s.status !== 'pending' ? `, levou ${dur(s.dur)}` : ''}${totalTok(s?.used) ? `, gastou ${tokText(s.used)}` : ''}.`));
     const a = s?.agentId && det.agents.find((x) => x.id === s.agentId);
     if (!a) return body.append(el('p', 'hint pad', 'Esta etapa ainda não começou. Ela começa quando a etapa anterior terminar.'));
     if (s.history?.length > 1) {
       body.append(el('p', 'sub-h pad', 'Quem trabalhou nesta etapa'));
       const ul = el('ul', 'agents');
-      s.history.forEach((h) => ul.append(item(button('agent-btn', () => selectStage({ type: 'agent', id: h.id }), el('span', `dot ${h.verdict === 'fail' ? 'error' : h.status}`), el('span', 'n', h.label), el('span', 's', h.verdict ? (h.verdict === 'pass' ? 'aprovou' : 'reprovou') : STATUS_PT[h.status] || '')))));
+      const spentBy = (id) => tokText(det.agents.find((x) => x.id === id)?.used);
+      s.history.forEach((h) => ul.append(item(button('agent-btn', () => selectStage({ type: 'agent', id: h.id }), el('span', `dot ${h.verdict === 'fail' ? 'error' : h.status}`), el('span', 'n', h.label), el('span', 's', [h.verdict ? (h.verdict === 'pass' ? 'aprovou' : 'reprovou') : STATUS_PT[h.status] || '', spentBy(h.id)].filter(Boolean).join(' · '))))));
       body.append(ul);
     }
     body.append(...agentTimeline(a));
@@ -3679,8 +3961,9 @@ function renderPipelineDrawer(det) {
     box.append(fh);
     const ol = el('ol', 'stages');
     for (const s of f.run.stages) {
-      const meta = [STAGE_PT[s.status], s.dur && s.status !== 'pending' ? dur(s.dur) : null, s.attempts > 1 ? `${s.attempts} tentativas` : null].filter(Boolean).join(', ');
+      const meta = [STAGE_PT[s.status], s.dur && s.status !== 'pending' ? dur(s.dur) : null, s.attempts > 1 ? `${s.attempts} tentativas` : null, tokText(s.used)].filter(Boolean).join(', ');
       const b = button(`stage-btn ${s.status}`, () => selectStage({ type: 'stage', sid: f.sid, key: s.key }), iconEl(s.key), el('span', 'n', s.label), el('span', 'm', meta));
+      if (totalTok(s.used)) b.title = tokTitle(s.used);
       if (s.status === 'pending') b.append(el('span', 's', STAGE_DESC[s.key]));
       if (s.status === 'active') b.append(el('span', 's', s.step || ''));
       if (s.key === 'test' && s.verdict) b.append(el('span', 's ' + s.verdict, verdictBy(s)));
@@ -3693,6 +3976,12 @@ function renderPipelineDrawer(det) {
     if (f.run.reworks) box.append(el('p', 'hint', `O trabalho voltou para o Engenheiro corrigir ${f.run.reworks === 1 ? '1 vez' : `${f.run.reworks} vezes`}.`));
     if (f.runs > 1) box.append(el('p', 'hint', `Este chat passou pelo pipeline ${f.runs} vezes; a cena mostra a última.`));
     body.append(box);
+  }
+  const spent = ui.detail?.meta.tokens;
+  if (totalTok(spent?.total)) {
+    const p = el('p', 'hint tok-line', `Este chat já gastou ${tokText(spent.total)}: ${fmtTokens(totalTok(spent.main))} do Claude na conversa principal e ${fmtTokens(totalTok(spent.agents))} dos agentes. O detalhe por pedido e por agente está em Histórico.`);
+    p.title = tokTitle(spent.total);
+    body.append(p);
   }
 }
 /** A step of the pipeline that depends on the user. */
@@ -3708,6 +3997,11 @@ function agentTimeline(a) {
   fact('Situação', STATUS_PT[a.status] || a.status);
   if (a.skill) fact('Skill consultada', a.skill);
   fact('Ações feitas', a.tools);
+  if (totalTok(a.used)) {
+    fact('Tokens gastos', `${fmtTokens(totalTok(a.used))}${a.kind === 'main' ? ' (só a conversa principal, sem os agentes)' : ''}`);
+    dl.lastChild.title = tokTitle(a.used);
+    fact('Por tipo', TOK_KINDS.filter(([f]) => a.used[f]).map(([f, name]) => `${name.toLowerCase()} ${fmtTokens(a.used[f])}`).join(' · '));
+  }
   if (a.errors) fact('Erros', a.errors);
   fact('Começou', ago(a.started));
   if (a.result) fact('Resultado', a.result);

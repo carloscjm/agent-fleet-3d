@@ -7,7 +7,7 @@ import { join, extname, dirname, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
 import { createState, apply, listProjects, projectDetail, startDemo, effectiveStatus, workingAgents } from '../shared/fleet-core.mjs';
-import { historyFromLive } from '../shared/history-core.mjs';
+import { historyFromLive, withTokens } from '../shared/history-core.mjs';
 import { createHistory } from './history.mjs';
 import { HOME, EVENTS } from '../telemetry/common.mjs';
 
@@ -107,7 +107,8 @@ function chatDetail(id, now = Date.now()) {
   const liveDetail = live ? projectDetail(state, live.projectId, now) : null;
   const fromDisk = DEMO ? null : history.detail(id, now);
   if (fromDisk) {
-    if (liveDetail?.flows.some((f) => f.sid === id && f.run)) fromDisk.pipeline = { ...liveDetail, flows: liveDetail.flows.filter((f) => f.sid === id) };
+    // the live view comes from the hooks, which carry no usage: the numbers come from the transcript
+    if (liveDetail?.flows.some((f) => f.sid === id && f.run)) fromDisk.pipeline = withTokens({ ...liveDetail, flows: liveDetail.flows.filter((f) => f.sid === id) }, history.tokens(id));
     return { ...fromDisk, crew: live?.crew || [], live: live?.live || false, status: live?.status || null };
   }
   if (!liveDetail) return null;

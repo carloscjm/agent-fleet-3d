@@ -68,34 +68,45 @@ const STAGE_TOOLS = {
 
 export function demoTranscripts(now = Date.now(), seed = 7) {
   const r = rng(seed);
+  const ru = rng(seed + 1009); // usage has its own sequence, so the demo story stays the same
   const pick = (a) => a[Math.floor(r() * a.length)];
   let uid = 0;
   const id = (p) => `${p}_${(uid++).toString(36)}`;
+  // One model call: it reads the conversation so far from the cache, writes the new part and answers.
+  const reply = (ctx, content) => {
+    const wrote = 300 + Math.floor(ru() * 2500);
+    const out = 60 + Math.floor(ru() * 700);
+    const usage = { input_tokens: 2 + Math.floor(ru() * 10), output_tokens: out, cache_creation_input_tokens: wrote, cache_read_input_tokens: ctx.size };
+    ctx.size += wrote + out;
+    return { id: id('msg'), role: 'assistant', content, usage };
+  };
   return CHATS.map(([pi, hoursAgo, title, kind, prompts], ci) => {
     const p = PROJECTS[pi];
     const sid = `demo-${ci.toString().padStart(2, '0')}-${Math.floor(r() * 1e8).toString(16)}`;
     let t = now - hoursAgo * 3600e3;
     const lines = [];
     const subagents = [];
+    const ctx = { size: 18000 + Math.floor(ru() * 6000) };
     const common = () => ({ sessionId: sid, cwd: p.root, gitBranch: p.branch, entrypoint: 'claude-desktop', timestamp: new Date(t).toISOString() });
     const tick = (s) => (t += (s + r() * s) * 1000);
     const user = (text) => lines.push({ type: 'user', origin: { kind: 'human' }, message: { role: 'user', content: text }, ...common() });
     const tool = (name, input, err = false) => {
       const tid = id('toolu');
-      lines.push({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: tid, name, input }] }, ...common() });
+      lines.push({ type: 'assistant', message: reply(ctx, [{ type: 'tool_use', id: tid, name, input }]), ...common() });
       tick(name === 'Bash' ? 6 : 2);
       lines.push({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: tid, content: err ? 'Error: exit code 1' : 'ok', is_error: err }] }, ...common() });
     };
-    const say = (text) => lines.push({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text }] }, ...common() });
+    const say = (text) => lines.push({ type: 'assistant', message: reply(ctx, [{ type: 'text', text }]), ...common() });
     const agent = (type, desc, result, tools) => {
       const tid = id('toolu');
       const prompt = `${desc}. Pasta: .agent-pipeline/${sid}/`;
-      lines.push({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: tid, name: 'Agent', input: { subagent_type: type, description: desc, prompt } }] }, ...common() });
+      lines.push({ type: 'assistant', message: reply(ctx, [{ type: 'tool_use', id: tid, name: 'Agent', input: { subagent_type: type, description: desc, prompt } }]), ...common() });
       const sub = [{ type: 'user', message: { role: 'user', content: prompt }, sessionId: sid, timestamp: new Date(t).toISOString(), isSidechain: true }];
+      const own = { size: 12000 + Math.floor(ru() * 4000) }; // each agent starts with its own, smaller context
       for (const [name, input] of tools) {
         const sid2 = id('toolu');
         tick(4);
-        sub.push({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: sid2, name, input }] }, sessionId: sid, timestamp: new Date(t).toISOString(), isSidechain: true });
+        sub.push({ type: 'assistant', message: reply(own, [{ type: 'tool_use', id: sid2, name, input }]), sessionId: sid, timestamp: new Date(t).toISOString(), isSidechain: true });
         tick(3);
         const fail = name === 'Bash' && r() < 0.12;
         sub.push({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: sid2, content: fail ? 'exit code 1' : 'ok', is_error: fail }] }, sessionId: sid, timestamp: new Date(t).toISOString(), isSidechain: true });

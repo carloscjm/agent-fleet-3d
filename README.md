@@ -10,7 +10,7 @@
 ![Node 18+](https://img.shields.io/badge/node-%E2%89%A518-15304b)
 ![Zero dependências](https://img.shields.io/badge/depend%C3%AAncias-0-138a7d)
 ![94 skills](https://img.shields.io/badge/skills%20TLC-94-c98500)
-![Testes](https://img.shields.io/badge/testes-35%2F35-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.9.0-1b3a59)
+![Testes](https://img.shields.io/badge/testes-42%2F42-138a7d) ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.10.0-1b3a59)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-647d99)
 
 <img src="docs/media/demo.gif" alt="Dashboard: lista de chats à esquerda, o histórico do chat selecionado como uma trilha em pixel art, com placas para os pedidos e itens para cada ação, a visão do pipeline e o agrupamento por status" width="860" />

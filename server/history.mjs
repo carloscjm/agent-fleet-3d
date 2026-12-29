@@ -49,6 +49,15 @@ function subagentFiles(file) {
   }
 }
 
+/** A subagent transcript plus what ties it to the chat: the Agent call that created it and its agent id. */
+function readSubagent(file) {
+  let toolUseId = null;
+  try {
+    toolUseId = JSON.parse(readFileSync(file.replace(/\.jsonl$/, '.meta.json'), 'utf8')).toolUseId || null;
+  } catch {}
+  return { lines: readLines(file), toolUseId, agentId: basename(file, '.jsonl').replace(/^agent-/, '') };
+}
+
 export function createHistory({ cacheFile = join(HOME, 'history-index.json') } = {}) {
   let index = new Map(); // file → { mtimeMs, size, meta }
   try {
@@ -159,12 +168,15 @@ export function createHistory({ cacheFile = join(HOME, 'history-index.json') } =
     const lines = readLines(file);
     const head = lines.find((l) => l && l.cwd);
     const proj = head ? projectOf(head.cwd) : null;
-    const parsed = parseTranscript(lines, { subagents: subs.map(readLines), project: proj ? { id: proj.id, name: proj.name, root: proj.root } : null });
-    const data = { meta: parsed.meta, turns: parsed.turns, pipeline: parsed.meta.pipeline ? pipelineOf(parsed.events, parsed.meta.id, now) : null };
-    details.set(id, { sig, data });
+    const parsed = parseTranscript(lines, { subagents: subs.map(readSubagent), project: proj ? { id: proj.id, name: proj.name, root: proj.root } : null });
+    const data = { meta: parsed.meta, turns: parsed.turns, pipeline: parsed.meta.pipeline ? pipelineOf(parsed.events, parsed.meta.id, now, parsed.tokens) : null };
+    details.set(id, { sig, data, tokens: parsed.tokens });
     if (details.size > 30) details.delete(details.keys().next().value);
     return data;
   }
 
-  return { scan, list, detail, dirs: claudeDirs };
+  /** Token index of a chat already read by detail(), for the pipeline view built from the hooks. */
+  const tokens = (id) => details.get(id)?.tokens || null;
+
+  return { scan, list, detail, tokens, dirs: claudeDirs };
 }
